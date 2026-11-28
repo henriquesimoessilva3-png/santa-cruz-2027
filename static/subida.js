@@ -498,6 +498,7 @@ window.abrevInd = function (r) {
      dos principais medidos). O titular típico de quem sobe fica perto de 50%, porque cada mínimo é a mediana deles;
      na base inteira, cerca de 1 em 4 jogadores chega ao verde e 4 em 10 ficam no vermelho. */
   const SELO_V = 0.6, SELO_R = 0.35, SELO_DADO = 0.6;
+  const SELO_TOP = 0.8;   /* 28/11: ▲ azul (top da posição), mesmo conceito do A+ no físico */
   /* ============ a seta NOVA (visão nova, 18/10/2026 — b21): nota técnica por grupo ============
      Dado: static/tecnico_grupos_dados.js (Santa Cruz V2/scripts/b21_seta_tecnica.py). Os indicadores da ficha em quatro grupos
      (Defensivo · Passe · Ofensivo · Participação em gols); entra o que separa quem sobe de quem cai (0,30) e ainda separa a time
@@ -563,6 +564,7 @@ window.abrevInd = function (r) {
       nota: zs.length ? zs.reduce((a, b) => a + b, 0) / zs.length : null, cortes: R.cortes, regua: R.nome, grupos: [], pesoTot: 1,
       falta: inds.filter(x => x.c === 'r').map(x => x.rot), abaixo: [] };
     o.c = (com < Math.min(4, n) || pts == null) ? 'n' : pts >= R.cortes.v ? 'v' : pts <= R.cortes.r ? 'r' : 'a';
+    o.top = o.c === 'v' && com > 0 && nv / com >= SELO_TOP;   /* 28/11 (Henrique): seta azul = 80%+ dos fundamentais no nível de quem sobe */
     o.parcial = o.c !== 'n' && com < SELO_DADO * n;
     return o;
   }
@@ -585,6 +587,7 @@ window.abrevInd = function (r) {
     const n = R.entra.length, nota = wt ? s / wt : null;
     const o = { nova: true, ok, com, n, falta, sem: sem_, abaixo, grupos, nota, cortes: R.cortes, pesoTot: TG.grupos.reduce((t, gn) => t + (R.pesos[gn] || 0), 0) || 1, regua: R.nome };
     o.c = (com < Math.min(4, n) || nota == null) ? 'n' : nota >= R.cortes.v ? 'v' : nota <= R.cortes.r ? 'r' : 'a';
+    o.top = o.c === 'v' && com > 0 && ok / com >= SELO_TOP;
     o.parcial = o.c !== 'n' && com < SELO_DADO * n;
     return o;
   }
@@ -615,6 +618,7 @@ window.abrevInd = function (r) {
     const o = { ok, com, n: ks.length, falta, sem: sem_ };
     /* com 4 principais medidos já sai seta; abaixo de 60% dos principais medidos ela sai marcada como PARCIAL */
     o.c = com < Math.min(4, ks.length) ? 'n' : ok / com >= SELO_V ? 'v' : ok / com >= SELO_R ? 'a' : 'r';
+    o.top = o.c === 'v' && com > 0 && ok / com >= SELO_TOP;
     o.parcial = o.c !== 'n' && com < SELO_DADO * ks.length;
     return o;
   }
@@ -625,7 +629,8 @@ window.abrevInd = function (r) {
       ? 'Selo de subida: faltam dados — só ' + o.com + ' dos ' + o.n + ' indicadores fundamentais de ' + nome + ' estão medidos. Sem dado: ' + o.sem.join(', ') + '.'
       : 'Selo de subida (' + nome + ')' + (o.parcial ? ' — PARCIAL, só ' + o.com + ' dos ' + o.n + ' fundamentais medidos' : '') + ': atende ' + o.ok + ' de ' + o.com + ' indicadores fundamentais (' + Math.round(o.ok / o.com * 100) + '%) no nível de quem sobe. ' +
         (o.falta.length ? 'Abaixo em: ' + o.falta.join(', ') + '. ' : '') + (o.sem.length ? 'Sem dado: ' + o.sem.join(', ') + '. ' : '') + '▲ 60% ou mais · ↔ 35% a 60% · ▼ menos de 35%.';
-    return '<span class="sb-selo sb-' + o.c + (o.parcial ? ' sb-parc' : '') + '" title="' + esc(t) + '">' + sinal + '</span>';
+    const tt = t + (o.top ? '\n▲ AZUL: top da posição — 80% ou mais dos fundamentais no nível de quem sobe ou acima.' : '');
+    return '<span class="sb-selo sb-' + o.c + (o.top ? ' sb-top' : '') + (o.parcial ? ' sb-parc' : '') + '" title="' + esc(tt) + '">' + sinal + '</span>';
   }
   let mapaSub = null;
   function linhaSub(j) {
