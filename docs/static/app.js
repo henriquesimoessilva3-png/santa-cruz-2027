@@ -7411,7 +7411,9 @@ const MED_VOLUME = 'Motor de volume (médio)';
 /* 13/11/2026 (Henrique, caso Lucas Mineiro A × Matheus Trindade C: "não ficou legal desse jeito, ajusta para todos"): o A do
    médio pelo volume passa a ter piso de explosão — com explosão abaixo de −1,0 desvio da Série B do setor, o volume não dá A e vale a regra
    normal (baixa intensidade = C, o resto B). 13/11 (2ª): "não faz sentido o Lucas Mineiro ser B, já que o Trindade é C". Impacto na base: 82 dos 768 médios A deixam de ser A — quase todos viram C (3 da Série B: Miraíma, Lucas Mineiro ×2). */
-const MED_EXP_MIN = -1.0;
+/* 28/11/2026 (Henrique, caso João Vitor do Londrina: A com explosão −0,56 e 1 de 5 mínimos físicos): o piso sobe de −1,0 para −0,5.
+   Medido antes no app: 142 dos 718 médios A deixam de ser A (114 viram B, 28 C); Série B 6; campograma 3 (L. Gil, Pepê, João Vitor). */
+const MED_EXP_MIN = -0.5;
 function tipoLetra(j) {
   if (!j || j.p === 'GOL' || !window.CONSULTA) return null;
   const x = tipoResolvido(j); if (!x) return null;

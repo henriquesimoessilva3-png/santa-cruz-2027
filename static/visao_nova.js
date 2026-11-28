@@ -159,7 +159,7 @@
       '<span><b>Quem recebe letra hoje:</b> qualquer jogador da base do app com <b>5 jogos</b> rastreados ou mais — por isso a Série B 2026 tem, por exemplo, 53 laterais direitos com letra: são todos os que passaram de 5 jogos, titulares ou não.</span> ' +
       '<span><b>Mercados:</b> Série B 2026, ligas sul-americanas e sul-americanos no exterior (base Wyscout de ago/26); as segundas divisões de Argentina, Colômbia e Equador não têm rastreio.</span></div>' +
       '<div class="vnf-duas"><div class="vnf-regra"><div><span class="tipo-abc tipo-Ap">A+</span><span><b>Explosivo e motor de volume</b> — explosão <i>e</i> volume acima de +0,5 desvio da Série B do setor. Não existe no médio e no meia.</span></div>' +
-      '<div><span class="tipo-abc tipo-A">A</span><span><b>O tipo mais forte da posição</b> — explosivo e rápido; no volante, o "mais intenso"; no médio, o <i>motor de volume</i> (volume acima de +0,5).</span></div>' +
+      '<div><span class="tipo-abc tipo-A">A</span><span><b>O tipo mais forte da posição</b> — explosivo e rápido; no volante, o "mais intenso"; no médio, o <i>motor de volume</i> (volume acima de +0,5 e explosão não abaixo de −0,5).</span></div>' +
       '<div><span class="tipo-abc tipo-B">B</span><span><b>O do meio</b> — motor de volume, médio em tudo ou intermediário. Também o "explosivo, pouco volume": seria C pelo volume, mas tem explosão acima de +0,25.</span></div>' +
       '<div><span class="tipo-abc tipo-C">C</span><span><b>Baixa intensidade</b> (no volante, "menos intenso") — fraco em explosão <i>e</i> em volume.</span></div>' +
       '<p>Como é calculado: cinco indicadores (PSV-99, sprints/90, ações de alta intensidade/90, arrancadas explosivas/90 e distância/90) viram desvios em relação à Série B do setor; o jogador recebe o tipo físico mais próximo (centróide do estudo V2) e a letra vem da regra do clube para a posição. ' +
@@ -170,7 +170,7 @@
       '<tr><th>Explosão e rapidez<small><b>4</b> indicadores</small></th><td><ul><li>Velocidade máxima (PSV-99)</li><li>Sprints</li><li>Ações de alta intensidade</li><li>Arrancadas explosivas</li></ul></td>' +
       '<td>A média dos 4 desvios é a <b>explosão</b>: define o tipo <i>Explosivo e rápido</i> (A); acima de <b>+0,5</b> entra no A+; acima de <b>+0,25</b> tira do C ("explosivo, pouco volume").</td></tr>' +
       '<tr><th>Volume<small><b>1</b> indicador</small></th><td><ul><li>Distância percorrida</li></ul><small>As corridas sem bola saíram em 18/10 (só existem na América do Sul).</small></td>' +
-      '<td>O desvio da distância é o <b>volume</b>: define o <i>Motor de volume</i>; acima de <b>+0,5</b> dá o A+ (com explosão) e o A do médio.</td></tr>' +
+      '<td>O desvio da distância é o <b>volume</b>: define o <i>Motor de volume</i>; acima de <b>+0,5</b> dá o A+ (com explosão) e o A do médio (desde 28/11, só se a explosão não ficar abaixo de <b>−0,5</b>).</td></tr>' +
       '</tbody></table><p>Cada indicador vira um desvio em relação à Série B do setor; o tipo é o centróide mais próximo nos 5.</p>' +
       '<details class="vnf-outros"><summary>Os outros <b>15</b> indicadores do SkillCorner — por que ficaram de fora</summary>' +
       '<p>Cada um deles repete um dos seis (correlação nos <b>1.328</b> titulares da Série B 2022–25, dentro do setor). Entrar com eles seria contar a mesma coisa duas vezes: o sprint, por exemplo, entraria por cinco nomes. O que menos se repete (frear e mudar de direção) foi testado como terceiro eixo em 18/10 e não separa quem sobe de quem cai.</p>' +
@@ -235,7 +235,7 @@
     const tipos = Object.keys(((C.cen || {})[setor] || {}).tipos || {});
     const pref = (C.pref || {})[pos] || [], cai = (C.cai || {})[pos] || [];
     const meio = tipos.filter(t => !pref.includes(t) && !cai.includes(t));
-    if (pos === 'MED') return { 'A+': '—', A: 'Motor de volume (volume acima de +0,5, seja qual for o tipo)', B: tipos.filter(t => !cai.includes(t)).join(' · ') + ' · Explosivo, pouco volume', C: cai.join(' · ') };
+    if (pos === 'MED') return { 'A+': '—', A: 'Motor de volume (volume acima de +0,5 e explosão não abaixo de −0,5, seja qual for o tipo)', B: tipos.filter(t => !cai.includes(t)).join(' · ') + ' · Explosivo, pouco volume', C: cai.join(' · ') };
     if (pos === 'MEI') return { 'A+': '—', A: pref.join(' · '), B: meio.join(' · ') + ' · Explosivo, pouco volume', C: cai.join(' · ') };
     return { 'A+': pref.join(' · ') + ' + volume (explosão e volume acima de +0,5)', A: pref.join(' · '), B: meio.join(' · ') + ' · Explosivo, pouco volume', C: cai.join(' · ') };
   }

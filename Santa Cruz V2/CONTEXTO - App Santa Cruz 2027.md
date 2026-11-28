@@ -180,3 +180,6 @@ Relatório e scripts da varredura: `Santa Cruz V2/auditoria_app/` na pasta do Ma
 - **Por que não reconstruí a base em nov26:** a chave (nome - clube - liga) liga campograma, grupos e colados; quem mudou de clube trocaria de chave. A base continua sendo o cadastro de ago26, com os números de novembro por cima. Jogador que estreou depois de agosto ainda não existe na base (2.859 com 900+ min em nov/26).
 - **Continuam em ago26:** régua e estudo, listas (`listas_dados.js`), médias e melhores da liga na ficha, notas do ranking (Overall etc.), `kpis/*.json`.
 - Os arquivos de referência (`ref_*.csv.gz`) saem de `auditoria_app/r1…r3` no Mac e ficam fora do repositório.
+
+## 28/11 · letra do médio: piso de explosão de −1,0 para −0,5
+Caso João Vitor (LCMF, Londrina): saía A ("Motor de volume") com distância +0,85 e explosão −0,56, batendo só 1 dos 5 mínimos físicos. Decisão do Henrique: `MED_EXP_MIN = -0.5` no `app.js` (docs e static). Medido antes no app, com físico colado: 142 dos 718 médios A deixam de ser A (114 viram B, 28 C); Série B 6; no campograma 3 (L. Gil, Pepê, João Vitor, todos B). A+ não muda (exige explosão acima de +0,5). O texto da explicação das letras (`visao_nova.js`) foi ajustado.

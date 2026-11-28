@@ -7369,7 +7369,9 @@ function tipoEixos(j) {
    com amostra mínima — explosão a mais não tira a letra. A = volume acima de +0,5 desvio; C segue a baixa intensidade; o resto é B. */
 const MED_VOLUME = 'Motor de volume (médio)';
 /* 13/11/2026: A do médio pelo volume exige explosão ≥ −1,0 desvio (abaixo, B "volume sem explosão"). */
-const MED_EXP_MIN = -1.0;
+/* 28/11/2026 (Henrique, caso João Vitor do Londrina: A com explosão −0,56 e 1 de 5 mínimos físicos): o piso sobe de −1,0 para −0,5.
+   Medido antes no app: 142 dos 718 médios A deixam de ser A (114 viram B, 28 C); Série B 6; campograma 3 (L. Gil, Pepê, João Vitor). */
+const MED_EXP_MIN = -0.5;
 function tipoLetra(j) {
   if (!j || j.p === 'GOL' || !window.CONSULTA) return null;
   const x = tipoResolvido(j); if (!x) return null;
