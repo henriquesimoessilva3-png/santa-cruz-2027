@@ -1990,7 +1990,8 @@ function filtrar() {
       const s = sinaisDe(jr);
       if (fTipo === 'Ap') { if (!s.mais) return false; }
       else if (fTipo && s.letra !== fTipo) return false;
-      if (fSelo) { const c = seloClasse(jr); if (fSelo === 'va' ? !(c === 'v' || c === 'a') : c !== fSelo) return false; }
+      if (fSelo === 'top') { let h = ''; try { h = window.subidaSelo ? window.subidaSelo(jr) || '' : ''; } catch (e) {} if (!/sb-top/.test(h)) return false; }   /* 28/11: só a seta azul (80%+) */
+      else if (fSelo) { const c = seloClasse(jr); if (fSelo === 'va' ? !(c === 'v' || c === 'a') : c !== fSelo) return false; }
       if (fAer === 'def' && !s.def) return false;
       if (fAer === 'fin' && !s.aer) return false;
       if (fAer === 'ambos' && !(s.def && s.aer)) return false;
