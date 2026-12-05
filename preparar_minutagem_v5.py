@@ -15,7 +15,7 @@ Dois defeitos da 4ª versão, consertados por cima do dados/historico.json (não
    Total do time desse ano = rodadas da liga na temporada seguinte (mediana dos clubes na pasta 2025) × duração do jogo — aproximação,
    marcada com tot="rodadas da liga". Os estrangeiros dessas ligas continuam com o 2024 incompleto até uma extração sem filtro.
 
-Uso: python3 preparar_minutagem_v5.py <ref_nov26_completo.csv.gz> <ref_wybr.csv.gz> <ref_wyscout.csv.gz>
+Uso: python3 preparar_minutagem_v5.py <ref_<recorte>_completo.csv.gz> <ref_wybr.csv.gz> <ref_wyscout.csv.gz> [recorte] [data]
 (os três saem de Santa Cruz V2/auditoria_app/r1_ref_wyscout.py e r3_nov26_completo.py; ficam fora do repositório)."""
 import json, os, sys
 from collections import defaultdict
@@ -52,7 +52,7 @@ def linhas_de(df, col_tm="Team within selected timeframe"):
     return out
 
 
-def main(arq_nov, arq_br, arq_ref):
+def main(arq_nov, arq_br, arq_ref, recorte="nov26", data="2026-11-27"):   # 05/12: recorte e data como parâmetro (rodado de novo com dez26)
     p = os.path.join(AQUI, "dados", "historico.json"); H = json.load(open(p, encoding="utf-8")); T = [str(t) for t in H["temporadas"]]
     base = {f"{j['n']} - {j.get('t', '')} - {j.get('l', '')}": j for j in json.load(open(os.path.join(AQUI, "dados", "jogadores.json"), encoding="utf-8"))["jogadores"]}
     NOV = linhas_de(pd.read_csv(arq_nov, low_memory=False)); BR = linhas_de(pd.read_csv(arq_br, low_memory=False))
@@ -112,10 +112,10 @@ def main(arq_nov, arq_br, arq_ref):
                 else:
                     x["tj"] = None; x["tmin"] = None     # sem referência de rodadas (Dinamarca: a pasta 2025 só tem uma fase de 7 jogos) → ano fora do percentual
                 if len(ex) < 6: ex.append(f"{pk}: {antes} -> ({x.get('j')}, {x.get('min')}) de {x.get('tj')} jogos")
-    H["minutagem"] = dict(H.get("minutagem") or {}, versao=5, data="2026-11-27", recorte_2026="nov26", ano_2024="export de brasileiros de 27/11 onde a pasta 2024 era incompleta")
+    H["minutagem"] = dict(H.get("minutagem") or {}, versao=5, data=data, recorte_2026=recorte, ano_2024="export de brasileiros de 27/11 onde a pasta 2024 era incompleta")
     json.dump(H, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"minutagem v5: 2026 do nov26 em {n26} jogadores ({n26_clube} com clube novo na liga) · 2024 completo em {n24} brasileiros"); print("\n".join(ex))
+    print(f"minutagem v5: 2026 do {recorte} em {n26} jogadores ({n26_clube} com clube novo na liga) · 2024 completo em {n24} brasileiros"); print("\n".join(ex))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:6])

@@ -3085,7 +3085,7 @@ function painelMinutagem(j) {
   const pk = j && (j.pk || primaryKey(j)), h = histDe(j, pk);
   const mi = minutagemDe(j), T = (typeof HIST !== 'undefined' && HIST && HIST.temporadas) || [];
   const f = n => (typeof n === 'number' ? milhar(n) : '—');
-  const nota = '% = minutos dele ÷ minutos do time na temporada (jogos do time na liga × um jogo inteiro no Wyscout, ~100 min com acréscimos; 2026 até o recorte de nov/26). Ano sem o total do time fica fora da conta. Verde 60%+ · amarelo 30% a 60% · vermelho abaixo de 30%.';
+  const nota = '% = minutos dele ÷ minutos do time na temporada (jogos do time na liga × um jogo inteiro no Wyscout, ~100 min com acréscimos; 2026 até o recorte de dez/26). Ano sem o total do time fica fora da conta. Verde 60%+ · amarelo 30% a 60% · vermelho abaixo de 30%.';
   if (!h || !mi) return '<div class="sf-painel"><div class="fi-res" title="' + esc(nota) + '"><span class="fi-res-l sel-n">?</span><div><b>Minutagem: sem histórico</b><small>' +
     (h ? 'falta o total do time nos anos registrados' : 'sem minutos nas bases para este jogador') + '</small></div></div></div>';
   let sj = 0, stj = 0, sm = 0, stm = 0, sg = 0, sa = 0, temGA = false;
@@ -3799,7 +3799,7 @@ async function montarFicha(j, modo) {
       let pFis = '', pTec = '';
       if (dc && dc.fis && au && au.sc_desde) pFis = 'SkillCorner · desde ' + br(au.sc_desde) + (au.sc_jogos ? ' · ' + au.sc_jogos + ' jogos com 60+ min' : '') + ' · buscado em ' + br(au.em);
       else if (dc && dc.fis) pFis = 'SkillCorner · colado à mão' + (dc.fis_em || dc.em ? ' em ' + br(dc.fis_em || dc.em) : '') + (dc.fis.sc_n ? ' · ' + dc.fis.sc_n + ' jogos' : '');
-      else if (j.fis_rec) pFis = 'SkillCorner · ' + (j.fis_rec === 'nov26' ? 'recorte de nov/26 (temporada atual da liga)' : j.fis_rec) + (j.sc_n ? ' · ' + j.sc_n + ' jogos' : '') + (j.sc_min ? ' · ' + mil(j.sc_min) + ' min por jogo' : '');   /* 27/11: atualizar_fisico_nov26.py / atualizar_fisico_banco.py */
+      else if (j.fis_rec) pFis = 'SkillCorner · ' + (/^[a-z]{3}\d{2}$/.test(j.fis_rec) ? 'recorte de ' + j.fis_rec.replace(/^([a-z]{3})(\d{2})$/, '$1/$2') + ' (temporada atual da liga)' : j.fis_rec) + (j.sc_n ? ' · ' + j.sc_n + ' jogos' : '') + (j.sc_min ? ' · ' + mil(j.sc_min) + ' min por jogo' : '');   /* 27/11: atualizar_fisico_nov26.py / atualizar_fisico_banco.py */
       else if (j.fis_src) pFis = 'SkillCorner · ' + j.fis_src + ' (outra temporada)' + (j.sc_n ? ' · ' + j.sc_n + ' jogos' : '');
       else if (j._estudo) pFis = 'SkillCorner · estudo Série B 2022–25 (' + j._estudo + ')';
       else if (typeof j.psv === 'number') pFis = 'SkillCorner · base do ranking (recorte de jun/26)' + (j.sc_n ? ' · ' + j.sc_n + ' jogos' : '') + (j.sc_min ? ' · ' + mil(j.sc_min) + ' min por jogo' : '');
@@ -3807,7 +3807,7 @@ async function montarFicha(j, modo) {
       else if (pFis && dc && au && au.obr_ed) pFis += ' · corridas sem bola: ' + au.obr_ed + (au.obr_jogos ? ' (' + au.obr_jogos + ' jogos)' : '');
       if (dc && dc.tec_raw && au && au.wy_periodo) pTec = 'Wyscout · ' + au.wy_periodo + (au.wy_jogos ? ' · ' + au.wy_jogos + ' jogos' : '') + (au.wy_min ? ' · ' + mil(au.wy_min) + ' min' : '') + ' · buscado em ' + br(au.em);
       else if (dc && dc.tec_raw) pTec = 'Wyscout · export colado à mão' + (dc.tec_em || dc.em ? ' em ' + br(dc.tec_em || dc.em) : '') + (dc.tec && dc.tec.min ? ' · ' + mil(dc.tec.min) + ' min' : '');
-      else if (j.tec_rec && window.TEC_ATUAL && window.TEC_ATUAL.jog[primaryKey(j)]) pTec = 'Wyscout · recorte de ' + (j.tec_rec === 'out26' ? 'out/26' : 'nov/26') + ' (temporada atual da liga)' + (j.jog ? ' · ' + j.jog + ' jogos' : '') + (j.min ? ' · ' + mil(j.min) + ' min' : '');   /* 27/11: atualizar_tecnico_nov26.py */
+      else if (j.tec_rec && window.TEC_ATUAL && window.TEC_ATUAL.jog[primaryKey(j)]) pTec = 'Wyscout · recorte de ' + String(j.tec_rec).replace(/^([a-z]{3})(\d{2})$/, '$1/$2') + ' (temporada atual da liga)' + (j.jog ? ' · ' + j.jog + ' jogos' : '') + (j.min ? ' · ' + mil(j.min) + ' min' : '');   /* 27/11: atualizar_tecnico_nov26.py */
       else if (dados && dados.ok) pTec = 'Wyscout · base do ranking ' + esc(String(dados.periodo || '').replace(/^([a-z]{3})(\d{2})$/, '$1/$2')) + ' (temporada atual da liga)' + (j.min ? ' · ' + mil(j.min) + ' min' : '');
       if (dc && dc._de) {   /* 30/10: levantado no cadastro de outra lista (mesmo jogador) */
         const de = ' · levantado em ' + String(dc._de).split(' - ').slice(1).join(' · ');
@@ -7517,7 +7517,7 @@ function minutagemDe(j) {
   const c = pct >= 0.6 ? 'v' : pct >= 0.3 ? 'a' : 'r';
   const det = anos.map(a => a.t + ': ' + (a.p == null ? a.txt : Math.round(a.p * 100) + '% — ' + a.txt + (a.tm ? ' · ' + a.tm : ''))).join('\n');
   return { c, pct, anos, falta, txt: 'Minutagem: jogou ' + Math.round(pct * 100) + '% dos minutos do time' + (nAnos < anos.length ? ' nos ' + nAnos + ' anos com o total do time' : ' nos últimos ' + nAnos + ' anos') + '\n' + det +
-    '\nMinutos do time = jogos do time na liga × um jogo inteiro no Wyscout (~100 min, com acréscimos); 2026 até o recorte de nov/26 do Wyscout. Verde 60%+ · amarelo 30% a 60% · vermelho abaixo de 30%.' };
+    '\nMinutos do time = jogos do time na liga × um jogo inteiro no Wyscout (~100 min, com acréscimos); 2026 até o recorte de dez/26 do Wyscout. Verde 60%+ · amarelo 30% a 60% · vermelho abaixo de 30%.' };
 }
 function bolaParadaDe(j) {
   let x = null; try { x = csRegistro(j, r => r.cob != null); } catch (e) {}
