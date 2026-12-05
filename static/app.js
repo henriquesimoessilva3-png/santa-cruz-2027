@@ -3337,15 +3337,18 @@ async function kpisDe(j, modo) {
       for (const pk in base.jogadores) { if (!pk.endsWith(suf)) continue; base.jogadores[pk].forEach(([id, v]) => { if (typeof v !== 'number') return; const a = acc[id] || (acc[id] = [0, 0, -Infinity]); a[0] += v; a[1]++; if (v > a[2]) a[2] = v; }); }
       ref = {}; Object.keys(acc).forEach(id => { ref[id] = [acc[id][0] / acc[id][1], acc[id][2]]; });
       const linhas = ls.map(([id, v, med, mx]) => ref[id] ? [id, v, ref[id][0], Math.max(ref[id][1], v)] : [id, v, null, null]);
-      return { ok: true, periodo: base.periodo, nomes: base.kpis, linhas };
+      return { ok: true, periodo: kpiPeriodo(fonte, j), nomes: base.kpis, linhas };
     }
-    return { ok: true, periodo: base.periodo, nomes: base.kpis, linhas: kpisRecoorte(base, ls, modo) };
+    return { ok: true, periodo: kpiPeriodo(fonte, j), nomes: base.kpis, linhas: kpisRecoorte(base, ls, modo) };
   }
   const linhas0 = base.jogadores[primaryKey(j)];
   if (!linhas0) return null;
   const linhas = (modo && modo !== 'posliga') ? kpisRecoorte(base, linhas0, modo) : linhas0;
-  return { ok: true, periodo: base.periodo, nomes: base.kpis, linhas };
+  return { ok: true, periodo: kpiPeriodo(base, j), nomes: base.kpis, linhas };
 }
+/* 05/12/2026: os indicadores da ficha passaram a ter recorte por jogador (dados/kpis/<POS>.json traz `rec`: chave -> recorte, de
+   atualizar_ranking_recorte.py); quem não está em `rec` é do período do arquivo (ago26). */
+function kpiPeriodo(arq, j) { try { const r = arq && arq.rec && arq.rec[primaryKey(j)]; return r || (arq && arq.periodo) || ''; } catch (e) { return (arq && arq.periodo) || ''; } }
 
 /* média e melhor de cada indicador recalculados na coorte escolhida (Série B, Brasil A/B/C, todas as ligas) —
    o arquivo do ranking traz média e melhor só da liga do jogador, que em liga pequena (Coreia B: 14) não diz nada */
