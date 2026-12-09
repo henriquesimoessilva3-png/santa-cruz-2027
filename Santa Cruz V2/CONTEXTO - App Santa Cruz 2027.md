@@ -209,3 +209,12 @@ Henrique: "Nota do ranking: pega do último ranking. Média da liga também já 
 - A lista mostra quantos jogadores têm o dado e esconde o indicador que menos de um quinto dos jogadores com técnico tem.
 - Conferido no navegador de teste: Duelos /90 do volante com 1.682 jogadores, de 5,79 a 34,6. O extremo de cima é jogador de pouca minutagem (390 min).
 - `static/busca_ind.js` e `.css` foram igualados aos de `docs/static` (ganharam o grupo SofaScore, que só existia em `docs`).
+
+
+## 09/12/2026 — aba 7 Raio X (cópia do Raio X do Scout System)
+
+- **O que é:** o mesmo Raio X do Scout System (`scoutsystem/competicoes/?modo=raiox`): elenco dos 40 times das Séries A e B 2026 (Transfermarkt + ogol, validados no Footlink pela extensão BFR Relatório Jogadores), destaques ★, Destaques Principais com estrelas/status/textos, campinho, responsável por time, fontes (só link) e PDF 1920×1080.
+- **Onde:** item **7 Raio X** da visão nova (e botão "Raio X" na barra antiga). A página é `static/raiox/index.html`, aberta num quadro pela `static/raiox.js`.
+- **Como é montada:** `ferramentas/raiox/montar_raiox.py <scoutsystem/competicoes/index.html> static/raiox/index.html` (usa `ferramentas/raiox/adaptador.js`). Para trazer uma melhoria nova do Scout System, rodar de novo e copiar para `docs/static/raiox/`.
+- **O que muda em relação ao Scout System:** grava no **Firestore do Santa Cruz**, coleção `cenarios`, docs `~raiox_lista`, `~raiox_br2026` e `~raiox_br2026_t_<time>` (um por time) — só para quem está no `firestore.rules`, sem mudar as regras; a lista de grupos (`cenNuvemLer`) não lê os docs `~`. Sem marca do Botafogo (escudo, nome, fonte BFR, fundo com estrela): Arial e escudo do Santa Cruz. "Eu sou": Henrique, Danilo, Lúcio, Thairo, Raphael, Eduardo, Mannarino. Sem anexar arquivo (não há Storage): documento vai por link.
+- **Começa vazio:** os elencos entram no primeiro "↻ Elencos: todos" (precisa da extensão; alguns minutos). Nada do que os scouts do Botafogo marcaram vem junto.

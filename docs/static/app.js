@@ -2496,8 +2496,11 @@ async function fbSair() {
 async function cenNuvemLer() {
   if (!FB.pronto || !FB.usuario) return [];
   try {
-    const q = await FB.db.collection(FB_COLECAO).get();
-    return q.docs.filter(d => !String(d.id).startsWith('_')).map(   /* _manuais, _dadosjog, _indicados: cadastros gerais, não são grupos */
+    /* 09/12: os documentos "~raiox…" (aba Raio X, um por time) ficam de fora da busca — não são grupos e pesam */
+    const FPid = firebase.firestore.FieldPath.documentId(), col = FB.db.collection(FB_COLECAO);
+    const [q1, q2] = await Promise.all([col.where(FPid, '<', '~').get(), col.where(FPid, '>', '~\uf8ff').get()]);
+    const q = { docs: q1.docs.concat(q2.docs) };
+    return q.docs.filter(d => !String(d.id).startsWith('_') && !String(d.id).startsWith('~')).map(   /* _manuais, _dadosjog, _indicados: cadastros gerais, não são grupos */
       d => Object.assign({}, d.data(), { id: d.id }));
   } catch (e) {
     /* `permission-denied` aqui quer dizer "entrou, mas o e-mail nao esta na lista das

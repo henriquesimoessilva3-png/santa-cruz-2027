@@ -48,6 +48,9 @@
     /* 08/11: a aba Decisão — pergunte ao modelo (static/decisao.js) */
     { id: 'decisao', num: '6', rot: 'Decisão', dica: 'pergunte ao modelo', sub: [
       { id: 'dcperg', rot: 'Pergunte ao modelo', aba: 'decisao', dica: 'quem contratar para cada posição, o melhor elenco com R$ X por mês, comparar nomes — com o porquê, as réguas, o custo e quem ficou de fora' }] },
+    /* 09/12: aba 7 Raio X — o mesmo do Scout System (static/raiox.js → static/raiox/index.html) */
+    { id: 'raiox', num: '7', rot: 'Raio X', dica: 'elencos das Séries A e B', sub: [
+      { id: 'rxelencos', rot: 'Raio X · Séries A e B', aba: 'raiox', dica: 'elenco de cada time (Transfermarkt + ogol, validados no Footlink), destaques ★, estrelas, status e PDF — grava para toda a equipe' }] },
   ];
   /* aba original → [principal, sub] (as alternativas de um sub também apontam para ele) */
   const MAPA = {};

@@ -181,6 +181,7 @@
   <button class="aba" data-aba="destaques" title="Listas de destaque dos campeonatos — shortlists do TransferRoom Scout">Destaques</button>
   <button class="aba" data-aba="listascamp" title="As cinco listas completas por campeonato (Série B, Série A, brasileiros no exterior, sul-americanos e segundas divisões) — tabela com filtros">Listas por campeonato</button>
   <button class="aba" data-aba="decisao" title="Decisão 2027 — pergunte ao modelo (quem contratar, melhor elenco com R$ X, comparar) e ele responde com o porquê">Decisão</button>
+  <button class="aba" data-aba="raiox" title="Raio X — elencos das Séries A e B (Transfermarkt + ogol, validados no Footlink), destaques e PDF, igual ao do Scout System">Raio X</button>
   <button class="aba" data-aba="tipoa" title="Jogadores A e B (tipo físico pela regra do clube), por posição: Série B, ligas sul-americanas e sul-americanos no exterior — com PDF">Tipo físico A e B</button>
       <button class="aba aba-auxiliar" data-aba="novoriz" hidden title="Novorizontino 2026 (2º da Série B) como modelo: coletivo técnico e físico, cada jogador e os parecidos nos três mercados — com PDF">Modelo Novorizontino</button>
       <button class="aba" data-aba="ameaca" title="Índice de ameaça (aproximação de xT) de todos os jogadores da base, por posição e mercado — com PDF">Ameaça (xT)</button>
@@ -652,6 +653,10 @@
       <div class="emp-rolagem" id="dcRaiz"></div>
     </section>
 
+    <section class="pagina oculta" id="pgRaioX">  <!-- 09/12: aba 7 Raio X (static/raiox.js) -->
+      <iframe class="rx-quadro" data-src="static/raiox/index.html" title="Raio X" allow="clipboard-read; clipboard-write; fullscreen" style="display:block;width:100%;height:80vh;border:0;border-radius:10px;background:#cfd3d8"></iframe>
+    </section>
+
     <section class="pagina oculta" id="pgDestaques">
       <div class="emp-rolagem"><div class="dt" id="dtCorpo"></div></div>
     </section>
@@ -952,7 +957,7 @@
 <script src="static/html2canvas.min.js" onerror="window.__semPng=1"></script>
 <script>window.__verDados = "1796506073";</script>
 <script src="static/fs_visoes.js?v=1793672170"></script>
-<script src="static/visao_nova.js?v=1795870359"></script>
+<script src="static/visao_nova.js?v=1796844229"></script>
 <script src="static/jog_base.js?v=1793672170"></script>
 <script src="static/sb_clubes.js?v=1793672170"></script>
 <!-- Protótipo: o dado primeiro (prototipo.js = cópia do dados/prototipo.json), depois a
@@ -1001,11 +1006,12 @@
 <script src="static/listas.js?v=1796506073"></script>
 <script src="static/decisao_dados.js?v=1794112500"></script>  <!-- 08/11: aba 6 Decisão — força das ligas, retas de conversão, vetados (gerar_decisao_js.py) -->
 <script src="static/decisao.js?v=1794113800"></script>
+<script src="static/raiox.js?v=1796844229"></script>  <!-- 09/12: aba 7 Raio X -->
 <script src="static/importar_lista.js?v=1793672170"></script>
 <script src="static/novorizontino_dados.js?v=1793672170"></script>
 <script src="static/novorizontino.js?v=1793672170"></script>
 <script src="static/ameaca.js?v=1793672170"></script>
-<script src="static/app.js?v=1796506073"></script>
+<script src="static/app.js?v=1796844229"></script>
 <script src="static/busca_auto.js?v=1794110000"></script>  <!-- 24/10: busca automática Wyscout + SkillCorner (extensão BFR Busca Jogador) -->
 <script src="static/comparar.js?v=1794220000"></script>
 <script src="static/comparar12.js?v=1794220000"></script>
