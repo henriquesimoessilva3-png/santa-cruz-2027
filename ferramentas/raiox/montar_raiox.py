@@ -40,7 +40,7 @@ troca("const FIREBASE_CONFIG={", "const _FB_SCOUTSYSTEM={")   # não é usado aq
 
 # equipe do Santa Cruz no "Eu sou"
 troca("const SCOUTS=['Cristian','Gabriel','Humberto','Juninho','Rodrigo','Pedro','Brunno','Grimaldi','Henrique'];",
-      "const SCOUTS=['Henrique','Danilo','Lúcio','Thairo','Raphael','Eduardo','Mannarino'];")
+      "const SCOUTS=['Henrique','Danilo','Thairo','Raphael','Eduardo','Zé Ricardo'];")
 t = t.replace("'cp_eu'", "'sc_rx_eu'").replace("'cp_comp'", "'sc_rx_comp'")
 
 # marca
