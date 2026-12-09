@@ -749,6 +749,26 @@ window.abrevInd = function (r) {
       return o;
     } catch (e) { return null; }
   };
+  /* 09/12 — filtro "+ indicador" da busca (busca_ind.js): o técnico de UM jogador na mesma ordem da ficha (colado → recorte
+     mais novo → base do estudo → técnico extra), para os indicadores que o arquivo do ranking da posição não traz.
+     Caso que mostrou o defeito: Duelos /90 do volante — só 4 jogadores no arquivo, a régua do filtro ia de 11,5 a 12,7. */
+  const IND_ROT = {}; if (D) D.inds.forEach(i => { IND_ROT[i.rot] = i; });
+  window.subidaTecInds = function () { return D ? D.inds.filter(i => i.cat !== 'fis').map(i => ({ rot: i.rot, kpi: KPI[i.rot] || null, cat: i.cat })) : []; };
+  window.subidaTecDe = function (j) {
+    try {
+      if (!D || !j) return null;
+      const col = coladoDe(j), base = j._dadosFicha ? null : linhaSub(j), ext = extraDe(j);
+      const de = rot => {
+        let v = col ? col(rot) : null;
+        if (v == null && !col) v = atualV(j, rot);
+        if (v == null && base && IND_ROT[rot]) v = base[NC + IND_ROT[rot].k];
+        if (v == null && ext) v = ext(rot);
+        return typeof v === 'number' && isFinite(v) ? v : null;
+      };
+      de.colado = !!col;   /* técnico colado vale por cima de tudo, como na ficha */
+      return de;
+    } catch (e) { return null; }
+  };
   /* ===== os indicadores que o ranking NÃO usa na posição (18/10, pedido do Henrique: "pode mostrar os demais também, separado") =====
      A ficha mostra, por grupo, os indicadores do ranking da posição (dados/kpis/<POS>.json). Aqui vêm os outros técnicos da
      base (os 40 da aba Subida, Wyscout ≥ 900 min), com média e melhor da mesma coorte da ficha, para a ficha mostrá-los à parte. */
