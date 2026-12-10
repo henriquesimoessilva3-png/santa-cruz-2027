@@ -278,6 +278,36 @@ body{background:#cfd3d8;font-family:Arial,Verdana,sans-serif;color:#111}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ed:empty:before{content:none}
 }
+/* Programa (Santa Cruz) */
+.jl .bts span.pg{background:#5a4300;border-color:var(--ouro);color:var(--ouro)}.jl .bts span.pg.on{background:var(--ouro);color:#111}
+.jl .pgb{position:absolute;left:-5px;top:-6px;background:var(--ouro);color:#111;font:700 10px Arial;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #0b1824}
+.prg-ov{display:none;position:fixed;inset:0;z-index:60;background:var(--azul);color:#e8ecf2;overflow-y:auto;overflow-x:hidden}
+.prg-ov.on{display:block}
+#prgC{padding:14px 18px 40px;max-width:1700px;margin:0 auto}
+.pghd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;background:var(--azul);padding:6px 0 10px;z-index:2}
+.pghd h2{margin:0;font:700 24px Arial}.pghd .pgtot{color:#a9bccd;font-size:14px}.pghd .pgtot b{color:var(--ouro);font-size:18px}.pghd .esp{flex:1}
+.pghd button{font:600 12.5px Arial;border-radius:7px;padding:6px 10px;border:1px solid #344155;background:#283241;color:#e8ecf2;cursor:pointer}
+.pghd button.ouro{background:var(--ouro);border-color:var(--ouro);color:#111}
+.pgck{font:600 14px Arial;display:flex;gap:5px;align-items:center;cursor:pointer;background:#11263a;border:1px solid var(--borda);border-radius:7px;padding:5px 10px}
+.pgfil{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:10px;margin-bottom:10px}
+.pgser{background:#11263a;border:1px solid var(--borda);border-radius:8px;padding:8px 10px}.pgser h4{margin:0 0 6px;font:700 12px Arial;color:var(--ciano2);letter-spacing:.5px}
+.pgchs{display:flex;flex-wrap:wrap;gap:5px}
+.pgch{display:inline-flex;align-items:center;gap:5px;font:600 12px Arial;padding:3px 8px;border-radius:14px;border:1px solid #3d6582;color:#7f93a6;cursor:pointer;user-select:none;opacity:.55}
+.pgch.on{opacity:1;color:#fff;background:#173a55;border-color:var(--ciano)}.pgch img{width:16px;height:16px;object-fit:contain}.pgch b{color:var(--ouro)}
+.pgbus{margin:4px 0 8px}.pgbus input{width:100%;max-width:560px;font:14px Arial;padding:8px 10px;border-radius:7px;border:1px solid var(--borda);background:#0f141a;color:#fff}
+.pgres{max-width:760px;background:#11263a;border:1px solid var(--borda);border-radius:8px;margin-top:6px}
+.pgr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #1e3a52;font-size:13px}.pgr:last-child{border-bottom:0}
+.pgr button{font:700 12px Arial;background:var(--ouro);border:0;border-radius:6px;padding:4px 10px;cursor:pointer}.pgr i{color:#7f93a6;font-size:12px}
+#prgC h3{font:700 16px Arial;color:var(--ciano2);margin:18px 0 8px;letter-spacing:.5px}#prgC h3 small{color:var(--ouro);font-size:15px;margin-left:4px}
+.pgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pgc{background:var(--card);border:2px solid var(--borda);border-top:4px solid var(--ouro);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.pgc.fora{opacity:.45;border-top-color:#555}
+.pgt{display:flex;align-items:center;gap:6px;font-size:12px;color:#a9bccd;min-width:0}.pgt img{width:20px;height:20px;object-fit:contain}
+.pgtm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgps{font:700 11px Arial;background:#1f4561;color:var(--ciano2);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.pgn{font:700 17px/1.15 Arial;text-transform:uppercase;overflow-wrap:anywhere}
+.pgi{font-size:12.5px;color:#cfd9e3}.pgi b{color:#fff;font-size:14px}
+.pgb2{display:flex;gap:6px;margin-top:5px}.pgb2 button{flex:1;font:700 12px Arial;border-radius:6px;padding:5px 6px;cursor:pointer;border:1px solid #3d6582;background:#0b1824;color:#fff}
+.pgb2 button.tir:hover{background:#7a1f1f;border-color:#c33}.pgb2 button.inc{background:var(--ouro);color:#111;border-color:var(--ouro)}
 </style>
 </head>
 <body>
@@ -288,6 +318,7 @@ body{background:#cfd3d8;font-family:Arial,Verdana,sans-serif;color:#111}
   <button class="cz" onclick="novaCompeticao()" title="Criar o relatório de outro campeonato (busca no SofaScore)">＋ Nova competição</button>
   <button class="cz" id="btBest" onclick="BEST_MODE?abrirSel(SEL):abrirBest()" title="Os melhores do campeonato, todas as seleções num campo só">🏆 The Best Of</button>
   <button class="cz" onclick="abrirFontes()" title="Sites, PDFs e listas de inscritos desta competição (salvos para a equipe)">📎 Fontes e listas</button>
+  <button class="cz" onclick="abrirPrograma()" title="Todos os jogadores marcados com P, de todos os times, com filtro por série e por time">📋 Programa</button>
   <span class="esp"></span>
   <span class="st">Eu sou:</span>
   <select id="selEu" onchange="setEu(this.value)"></select>
@@ -746,8 +777,8 @@ function telaTrab(k,s){
   const linha=c=>{ const d=isDest(s,c.pid), pp=!!(s.principais&&s.principais[c.pid]&&isDest(s,c.pid)), bo=!!((D.bestof||{})[c.pid]);
     return `<div class="jl${d?' dest':''}${ehNovo(c)?' novo':''}${c.youth?' youth':''}${RX&&c.cat&&c.cat!=='elenco'?' cat-'+c.cat:''}" title="${esc(c.nome)}${c.clube&&!RX?' · '+esc(c.clube):''}${c.alt?' · '+c.alt+' cm':''}${c.dn?' · '+c.dn:''}${c.contrato?' · contrato até '+c.contrato:''}${RX?' · fontes: '+rxFontes(c):''}" onclick="togDest('${k}','${c.pid}')">
       <div class="tp"><span class="nu">${esc(c.num||'')}</span><span class="an">${esc(c.nasc||'')}</span></div><span class="no"><span class="nl">${esc(c.nome)}</span><span class="nc">${esc(nomeCurto(c.nome))}</span></span>
-      ${selos(pp,bo)}
-      <span class="bts"><span class="yt${c.youth?' on':''}" title="Youth" onclick="event.stopPropagation();togYouth('${k}','${c.pid}')">Y</span><span title="Editar dados do jogador" onclick="event.stopPropagation();editarJog('${k}','${c.pid}')">✎</span><span class="tira" title="Tirar do elenco" onclick="event.stopPropagation();tirarDaLista('${k}','${c.pid}')">✕</span><span class="${pp&&!bo?'on':''}" title="Destaque Principal" onclick="event.stopPropagation();togPrinc('${k}','${c.pid}')">★</span><span class="${bo?'on':''}" title="The Best Of" onclick="event.stopPropagation();togBest('${k}','${c.pid}')">🏆</span></span></div>`; };
+      ${selos(pp,bo)}${rxNoProg(s,c.pid)?'<span class="pgb" title="No Programa">P</span>':''}
+      <span class="bts"><span class="pg${rxNoProg(s,c.pid)?' on':''}" title="Programa: incluir/tirar" onclick="event.stopPropagation();togProg('${k}','${c.pid}')">P</span><span class="yt${c.youth?' on':''}" title="Youth" onclick="event.stopPropagation();togYouth('${k}','${c.pid}')">Y</span><span title="Editar dados do jogador" onclick="event.stopPropagation();editarJog('${k}','${c.pid}')">✎</span><span class="tira" title="Tirar do elenco" onclick="event.stopPropagation();tirarDaLista('${k}','${c.pid}')">✕</span><span class="${pp&&!bo?'on':''}" title="Destaque Principal" onclick="event.stopPropagation();togPrinc('${k}','${c.pid}')">★</span><span class="${bo?'on':''}" title="The Best Of" onclick="event.stopPropagation();togBest('${k}','${c.pid}')">🏆</span></span></div>`; };
   const outros=cs.filter(c=>!GRUPOS_POS.some(g=>g[0]===c.pos));
   const jogs=GRUPOS_POS.map(([p,t])=>{ const l=cs.filter(c=>c.pos===p); return l.length?`<h5>${t}</h5><div class="gpos">`+l.map(linha).join('')+'</div>':''; }).join('')+(outros.length?'<h5>OUTROS</h5><div class="gpos">'+outros.map(linha).join('')+'</div>':'');
   const pcs=ds.map(c=>{ const p=(s.campo||{})[c.pid]; const [x,y]=p?[p.x,p.y]:xyPadrao(c,usados,s); if(p) usados.push([x,y]); return cardCampo(c,x,y,`selecoes/${k}/campo/${c.pid}`,null,k,s).replace('<div class="pc',`<div data-auto="${p?0:1}" class="pc`); }).join('');
@@ -1302,6 +1333,74 @@ function imprimir(tudo){
 }
 
 iniciar();
+</script>
+<div id="prgOv" class="prg-ov"><div id="prgC"></div></div>
+<script>
+/* ───────── Programa (Santa Cruz, 10/12/2026) ─────────
+   Jogador marcado com "P" na lista do time (passar o mouse no jogador) entra no Programa.
+   O botão "📋 Programa" (ao lado de Fontes e listas) abre a tela com todos eles juntos, por posição:
+   filtro por Série A / Série B e por time; ✕ tira, ↺ inclui de novo; dá para incluir buscando pelo nome.
+   Grava em selecoes/<time>/programa/<pid> = {por, em, nome, pos, dn, nasc, contrato} (a cópia dos dados serve
+   para o jogador continuar aparecendo mesmo se um dia sair do elenco carregado). */
+let PRG_ON=false, PRG_TIRADOS={}, PRG_BUSCA='';
+let PRG_F=(()=>{ try{ return JSON.parse(localStorage.getItem('sc_rx_prg_f'))||{}; }catch(e){ return {}; } })();
+PRG_F.ser=PRG_F.ser||{A:true,B:true}; PRG_F.fora=PRG_F.fora||{};
+const prgSalvaF=()=>{ try{ localStorage.setItem('sc_rx_prg_f',JSON.stringify(PRG_F)); }catch(e){} };
+const rxNoProg=(s,pid)=>!!(s&&s.programa&&s.programa[pid]);
+function prgJog(k,pid){ const s=(D.selecoes||{})[k]||{}; const c=(s.convocados||{})[pid]; const g=(s.programa||{})[pid]||{}; return Object.assign({pid},g,c||{}); }
+function togProg(k,pid){
+  const s=D.selecoes[k]; const on=!rxNoProg(s,pid);
+  if(on){ const c=(s.convocados||{})[pid]||PRG_TIRADOS[k+'|'+pid]||{};
+    gravar(`selecoes/${k}/programa/${pid}`,{por:EU||'',em:new Date().toISOString(),nome:c.nome||'',pos:c.pos||'',posD:c.posD||'',dn:c.dn||'',nasc:c.nasc||'',contrato:c.contrato||''});
+    delete PRG_TIRADOS[k+'|'+pid]; }
+  else { PRG_TIRADOS[k+'|'+pid]=Object.assign({k,em:Date.now()},prgJog(k,pid)); gravar(`selecoes/${k}/programa/${pid}`,null); }
+}
+function abrirPrograma(){ PRG_ON=true; PRG_TIRADOS={}; document.getElementById('prgOv').classList.add('on'); document.body.style.overflow='hidden'; prgRender(); }
+function fecharPrograma(){ PRG_ON=false; document.getElementById('prgOv').classList.remove('on'); document.body.style.overflow=''; render(); }
+function prgSer(x){ PRG_F.ser[x]=!PRG_F.ser[x]; prgSalvaF(); prgRender(); }
+function prgTime(k){ if(PRG_F.fora[k]) delete PRG_F.fora[k]; else PRG_F.fora[k]=1; prgSalvaF(); prgRender(); }
+function prgTodos(on){ const S=D.selecoes||{}; Object.keys(S).forEach(k=>{ if(on) delete PRG_F.fora[k]; else PRG_F.fora[k]=1; }); prgSalvaF(); prgRender(); }
+function prgSerieDe(s){ return /B$/.test(s.grupo||'')?'B':'A'; }
+function prgIdade(c){ const m=String(c.dn||'').match(/(\d{2})\/(\d{2})\/(\d{4})/); if(!m) return c.nasc?(2026-(+c.nasc))+'':''; const h=new Date(), n=new Date(+m[3],+m[2]-1,+m[1]); let a=h.getFullYear()-n.getFullYear(); if(h<new Date(h.getFullYear(),n.getMonth(),n.getDate())) a--; return a; }
+function prgCard(k,c,tirado){
+  const s=D.selecoes[k]||{}, id=prgIdade(c);
+  return `<div class="pgc${tirado?' fora':''}" title="${esc(c.nome)} · ${esc(s.nome||'')}">
+    <div class="pgt"><img src="${esc(s.escudo||'')}" alt="" onerror="this.style.visibility='hidden'"><span class="pgtm">${esc(s.nome||'')}</span><span class="pgps">${esc(POS_PT[c.pos]||c.pos||'')}${c.posD?' · '+esc(c.posD):''}</span></div>
+    <div class="pgn">${esc(c.nome||'—')}</div>
+    <div class="pgi">${id!==''?`<b>${id}</b> anos`:''}${c.dn?` · ${esc(c.dn)}`:''}</div>
+    <div class="pgi">${c.contrato?(c.fl&&c.fl.emprestado?'Empréstimo até ':'Contrato até ')+'<b>'+esc(c.contrato)+'</b>':'Contrato: —'}</div>
+    <div class="pgb2">${tirado?`<button class="inc" onclick="togProg('${k}','${c.pid}')">↺ Incluir de novo</button>`:`<button class="tir" onclick="togProg('${k}','${c.pid}')" title="Tirar do Programa">✕ Tirar</button>`}<button class="ver" onclick="fecharPrograma();abrirSel('${k}')" title="Abrir o time">Ver time</button></div>
+  </div>`;
+}
+function prgRender(){
+  const el=document.getElementById('prgC'); if(!el||!D) return;
+  const S=D.selecoes||{}, ord=ordemSel();
+  const vis=k=>PRG_F.ser[prgSerieDe(S[k])]&&!PRG_F.fora[k];
+  const todos=[]; ord.forEach(k=>Object.keys(S[k].programa||{}).forEach(pid=>todos.push({k,c:prgJog(k,pid)})));
+  const tirados=Object.values(PRG_TIRADOS).filter(t=>!rxNoProg(S[t.k],t.pid)).map(t=>({k:t.k,c:t,tirado:true}));
+  const lista=todos.concat(tirados).filter(x=>vis(x.k));
+  const nPorTime={}; todos.forEach(x=>nPorTime[x.k]=(nPorTime[x.k]||0)+1);
+  const chips=ser=>ord.filter(k=>prgSerieDe(S[k])===ser).map(k=>`<span class="pgch${PRG_F.fora[k]?'':' on'}" onclick="prgTime('${k}')"><img src="${esc(S[k].escudo||'')}" alt="" onerror="this.style.display='none'">${esc(S[k].nome)}${nPorTime[k]?` <b>${nPorTime[k]}</b>`:''}</span>`).join('');
+  const blocoSer=ser=>PRG_F.ser[ser]?`<div class="pgser"><h4>SÉRIE ${ser}</h4><div class="pgchs">${chips(ser)}</div></div>`:'';
+  const grupos=GRUPOS_POS.map(([p,t])=>{ const l=lista.filter(x=>x.c.pos===p); return l.length?`<h3>${t} <small>${l.filter(x=>!x.tirado).length}</small></h3><div class="pgg">${l.map(x=>prgCard(x.k,x.c,x.tirado)).join('')}</div>`:''; }).join('');
+  const outros=lista.filter(x=>!GRUPOS_POS.some(g=>g[0]===x.c.pos));
+  const nVis=lista.filter(x=>!x.tirado).length;
+  // busca para incluir
+  let res='';
+  const q=PRG_BUSCA.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  if(q.length>=3){ const r=[]; ord.forEach(k=>Object.values(S[k].convocados||{}).forEach(c=>{ if(r.length<30&&String(c.nome||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)) r.push({k,c}); }));
+    res=`<div class="pgres">${r.length?r.map(({k,c})=>`<div class="pgr"><span><b>${esc(c.nome)}</b> · ${esc(S[k].nome)} · ${esc(POS_PT[c.pos]||'')}${c.dn?' · '+esc(c.dn):''}</span>${rxNoProg(S[k],c.pid)?'<i>já está no Programa</i>':`<button onclick="togProg('${k}','${c.pid}')">＋ Incluir</button>`}</div>`).join(''):'<div class="pgr">Ninguém com esse nome nos elencos.</div>'}</div>`; }
+  el.innerHTML=`<div class="pghd"><h2>📋 Programa</h2><span class="pgtot"><b>${nVis}</b> jogador${nVis===1?'':'es'} na tela · <b>${todos.length}</b> no total</span>
+      <label class="pgck"><input type="checkbox" ${PRG_F.ser.A?'checked':''} onchange="prgSer('A')"> Série A</label>
+      <label class="pgck"><input type="checkbox" ${PRG_F.ser.B?'checked':''} onchange="prgSer('B')"> Série B</label>
+      <button class="cz" onclick="prgTodos(true)">Marcar todos os times</button><button class="cz" onclick="prgTodos(false)">Desmarcar todos</button>
+      <span class="esp"></span><button class="ouro" onclick="fecharPrograma()">✕ Fechar</button></div>
+    <div class="pgfil">${blocoSer('A')}${blocoSer('B')}</div>
+    <div class="pgbus"><input id="prgQ" placeholder="Incluir jogador: digite o nome (3 letras ou mais)" value="${esc(PRG_BUSCA)}" oninput="PRG_BUSCA=this.value;prgRender();const e=document.getElementById('prgQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)">${res}</div>
+    ${grupos}${outros.length?`<h3>OUTROS</h3><div class="pgg">${outros.map(x=>prgCard(x.k,x.c,x.tirado)).join('')}</div>`:''}
+    ${!lista.length?`<div class="vazio">${todos.length?'Nenhum jogador do Programa nos times marcados.':'Ninguém no Programa ainda. Na lista do time, passe o mouse no jogador e clique em <b>P</b>, ou busque o nome acima.'}</div>`:''}`;
+}
+(function(){ const r0=render; render=function(){ r0.apply(this,arguments); if(PRG_ON) prgRender(); }; })();
 </script>
 </body>
 </html>

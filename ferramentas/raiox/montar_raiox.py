@@ -64,6 +64,20 @@ i = t.index('async function iniciar(){'); j = t.index('function trocarComp(')
 ADAPT = open(sys.argv[3] if len(sys.argv) > 3 else __file__.replace('montar_raiox.py', 'adaptador.js'), encoding='utf-8').read()
 t = t[:i] + ADAPT + '\n' + t[j:]
 
+
+# Programa (10/12/2026): botão ao lado de Fontes e listas, marca P na lista do time, tela própria
+import os as _os
+_aqui=_os.path.dirname(_os.path.abspath(__file__))
+_css=open(_os.path.join(_aqui,'programa.css'),encoding='utf-8').read()
+_js=open(_os.path.join(_aqui,'programa.js'),encoding='utf-8').read()
+troca('📎 Fontes e listas</button>', '📎 Fontes e listas</button>\n  <button class="cz" onclick="abrirPrograma()" title="Todos os jogadores marcados com P, de todos os times, com filtro por série e por time">📋 Programa</button>')
+troca("""<span class="bts"><span class="yt${c.youth?' on':''}\"""", """<span class="bts"><span class="pg${rxNoProg(s,c.pid)?' on':''}" title="Programa: incluir/tirar" onclick="event.stopPropagation();togProg('${k}','${c.pid}')">P</span><span class="yt${c.youth?' on':''}\"""")
+troca("""      ${selos(pp,bo)}
+      <span class="bts"><span class="pg""", """      ${selos(pp,bo)}${rxNoProg(s,c.pid)?'<span class="pgb" title="No Programa">P</span>':''}
+      <span class="bts"><span class="pg""")
+t=t.replace('</style>', _css+'</style>', 1)
+troca('</body>', '<div id="prgOv" class="prg-ov"><div id="prgC"></div></div>\n<script>\n'+_js+'</script>\n</body>')
+
 for proibido in ['BOTAFOGO', 'escudo_botafogo', 'lista-observacao', '<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database', 'SAF</i>']:
     if proibido in t: raise SystemExit('sobrou: ' + proibido)
 open(dst, 'w', encoding='utf-8').write(t)
