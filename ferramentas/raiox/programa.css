@@ -28,3 +28,5 @@
 .pgi{font-size:12.5px;color:#cfd9e3}.pgi b{color:#fff;font-size:14px}
 .pgb2{display:flex;gap:6px;margin-top:5px}.pgb2 button{flex:1;font:700 12px Arial;border-radius:6px;padding:5px 6px;cursor:pointer;border:1px solid #3d6582;background:#0b1824;color:#fff}
 .pgb2 button.tir:hover{background:#7a1f1f;border-color:#c33}.pgb2 button.inc{background:var(--ouro);color:#111;border-color:var(--ouro)}
+.jl .ct{font:700 10.5px Arial;color:#9fb3c6;margin-top:1px;white-space:nowrap}
+.jl .ct.perto{color:var(--ouro)}.jl .ct.vence{color:#ff7b7b}.jl .ct.sem{color:#5f7488;font-weight:400}

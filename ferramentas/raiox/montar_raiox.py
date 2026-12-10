@@ -75,6 +75,7 @@ troca("""<span class="bts"><span class="yt${c.youth?' on':''}\"""", """<span cla
 troca("""      ${selos(pp,bo)}
       <span class="bts"><span class="pg""", """      ${selos(pp,bo)}${rxNoProg(s,c.pid)?'<span class="pgb" title="No Programa">P</span>':''}
       <span class="bts"><span class="pg""")
+troca('<span class="nc">${esc(nomeCurto(c.nome))}</span></span>', '<span class="nc">${esc(nomeCurto(c.nome))}</span></span>${RX?rxCtLinha(c):\'\'}')
 t=t.replace('</style>', _css+'</style>', 1)
 troca('</body>', '<div id="prgOv" class="prg-ov"><div id="prgC"></div></div>\n<script>\n'+_js+'</script>\n</body>')
 
