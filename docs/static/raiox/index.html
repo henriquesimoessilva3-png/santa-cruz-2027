@@ -308,8 +308,8 @@ body{background:#cfd3d8;font-family:Arial,Verdana,sans-serif;color:#111}
 .pgi{font-size:12.5px;color:#cfd9e3}.pgi b{color:#fff;font-size:14px}
 .pgb2{display:flex;gap:6px;margin-top:5px}.pgb2 button{flex:1;font:700 12px Arial;border-radius:6px;padding:5px 6px;cursor:pointer;border:1px solid #3d6582;background:#0b1824;color:#fff}
 .pgb2 button.tir:hover{background:#7a1f1f;border-color:#c33}.pgb2 button.inc{background:var(--ouro);color:#111;border-color:var(--ouro)}
-.jl .ct{font:700 10.5px Arial;color:#9fb3c6;margin-top:1px;white-space:nowrap}
-.jl .ct.perto{color:var(--ouro)}.jl .ct.vence{color:#ff7b7b}.jl .ct.sem{color:#5f7488;font-weight:400}
+.jl .ct{display:inline-block;margin-left:5px;vertical-align:1px;font:700 9.5px/1 Arial;color:#cfe3f2;background:#0b1824;border:1px solid #2b4a63;border-left:3px solid var(--ciano);border-radius:3px;padding:2px 3px;letter-spacing:.2px;white-space:nowrap}
+.jl .ct.perto{border-left-color:var(--ouro);color:#ffe79a}.jl .ct.vence{border-left-color:#ff5c5c;color:#ffb3b3}.jl .ct.emp{border-left-style:dashed}
 </style>
 </head>
 <body>
@@ -778,7 +778,7 @@ function telaTrab(k,s){
   const todos=convOrdenados(s), cs=RX?todos.filter(c=>(c.cat||'elenco')==='elenco'||RX_VER[c.cat]||isDest(s,c.pid)):todos, ds=cs.filter(c=>isDest(s,c.pid)), usados=[], b=anoBase();
   const linha=c=>{ const d=isDest(s,c.pid), pp=!!(s.principais&&s.principais[c.pid]&&isDest(s,c.pid)), bo=!!((D.bestof||{})[c.pid]);
     return `<div class="jl${d?' dest':''}${ehNovo(c)?' novo':''}${c.youth?' youth':''}${RX&&c.cat&&c.cat!=='elenco'?' cat-'+c.cat:''}" title="${esc(c.nome)}${c.clube&&!RX?' · '+esc(c.clube):''}${c.alt?' · '+c.alt+' cm':''}${c.dn?' · '+c.dn:''}${c.contrato?' · contrato até '+c.contrato:''}${RX?' · fontes: '+rxFontes(c):''}" onclick="togDest('${k}','${c.pid}')">
-      <div class="tp"><span class="nu">${esc(c.num||'')}</span><span class="an">${esc(c.nasc||'')}</span></div><span class="no"><span class="nl">${esc(c.nome)}</span><span class="nc">${esc(nomeCurto(c.nome))}</span></span>${RX?rxCtLinha(c):''}
+      <div class="tp"><span class="nu">${esc(c.num||'')}</span><span class="an">${esc(c.nasc||'')}${RX?rxCtLinha(c):''}</span></div><span class="no"><span class="nl">${esc(c.nome)}</span><span class="nc">${esc(nomeCurto(c.nome))}</span></span>
       ${selos(pp,bo)}${rxNoProg(s,c.pid)?'<span class="pgb" title="No Programa">P</span>':''}
       <span class="bts"><span class="pg${rxNoProg(s,c.pid)?' on':''}" title="Programa: incluir/tirar" onclick="event.stopPropagation();togProg('${k}','${c.pid}')">P</span><span class="yt${c.youth?' on':''}" title="Youth" onclick="event.stopPropagation();togYouth('${k}','${c.pid}')">Y</span><span title="Editar dados do jogador" onclick="event.stopPropagation();editarJog('${k}','${c.pid}')">✎</span><span class="tira" title="Tirar do elenco" onclick="event.stopPropagation();tirarDaLista('${k}','${c.pid}')">✕</span><span class="${pp&&!bo?'on':''}" title="Destaque Principal" onclick="event.stopPropagation();togPrinc('${k}','${c.pid}')">★</span><span class="${bo?'on':''}" title="The Best Of" onclick="event.stopPropagation();togBest('${k}','${c.pid}')">🏆</span></span></div>`; };
   const outros=cs.filter(c=>!GRUPOS_POS.some(g=>g[0]===c.pos));
@@ -1403,12 +1403,14 @@ function prgRender(){
     ${!lista.length?`<div class="vazio">${todos.length?'Nenhum jogador do Programa nos times marcados.':'Ninguém no Programa ainda. Na lista do time, passe o mouse no jogador e clique em <b>P</b>, ou busque o nome acima.'}</div>`:''}`;
 }
 (function(){ const r0=render; render=function(){ r0.apply(this,arguments); if(PRG_ON) prgRender(); }; })();
-/* Fim de contrato na lista do time (10/12/2026): mês/ano, vermelho até dez/2026, amarelo em 2027. Empréstimo leva "emp." */
+/* Fim de contrato na lista do time (10/12/2026): selo pequeno no canto de baixo do card, "DEZ/29", com uma barrinha
+   colorida à esquerda (vermelho até dez/2026, amarelo em 2027, verde-água depois). Empréstimo: barrinha tracejada. */
+const RX_MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
 function rxCtLinha(c){
   const m=String(c.contrato||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);
-  if(!m) return '<span class="ct sem">contrato —</span>';
-  const a=+m[3], cls=a<=2026?' vence':a===2027?' perto':'';
-  return `<span class="ct${cls}" title="${c.fl&&c.fl.emprestado?'Empréstimo':'Contrato'} até ${esc(c.contrato)}">${c.fl&&c.fl.emprestado?'emp. ':''}até ${m[2]}/${m[3]}</span>`;
+  if(!m) return '';
+  const a=+m[3], cls=a<=2026?' vence':a===2027?' perto':'', emp=c.fl&&c.fl.emprestado;
+  return `<span class="ct${cls}${emp?' emp':''}" title="${emp?'Empréstimo':'Contrato'} até ${esc(c.contrato)}">${RX_MES[+m[2]-1]||m[2]}/${m[3].slice(2)}</span>`;
 }
 </script>
 </body>

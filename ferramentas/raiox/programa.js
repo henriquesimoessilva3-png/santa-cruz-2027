@@ -63,10 +63,12 @@ function prgRender(){
     ${!lista.length?`<div class="vazio">${todos.length?'Nenhum jogador do Programa nos times marcados.':'Ninguém no Programa ainda. Na lista do time, passe o mouse no jogador e clique em <b>P</b>, ou busque o nome acima.'}</div>`:''}`;
 }
 (function(){ const r0=render; render=function(){ r0.apply(this,arguments); if(PRG_ON) prgRender(); }; })();
-/* Fim de contrato na lista do time (10/12/2026): mês/ano, vermelho até dez/2026, amarelo em 2027. Empréstimo leva "emp." */
+/* Fim de contrato na lista do time (10/12/2026): selo pequeno no canto de baixo do card, "DEZ/29", com uma barrinha
+   colorida à esquerda (vermelho até dez/2026, amarelo em 2027, verde-água depois). Empréstimo: barrinha tracejada. */
+const RX_MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
 function rxCtLinha(c){
   const m=String(c.contrato||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);
-  if(!m) return '<span class="ct sem">contrato —</span>';
-  const a=+m[3], cls=a<=2026?' vence':a===2027?' perto':'';
-  return `<span class="ct${cls}" title="${c.fl&&c.fl.emprestado?'Empréstimo':'Contrato'} até ${esc(c.contrato)}">${c.fl&&c.fl.emprestado?'emp. ':''}até ${m[2]}/${m[3]}</span>`;
+  if(!m) return '';
+  const a=+m[3], cls=a<=2026?' vence':a===2027?' perto':'', emp=c.fl&&c.fl.emprestado;
+  return `<span class="ct${cls}${emp?' emp':''}" title="${emp?'Empréstimo':'Contrato'} até ${esc(c.contrato)}">${RX_MES[+m[2]-1]||m[2]}/${m[3].slice(2)}</span>`;
 }
