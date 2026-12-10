@@ -51,6 +51,10 @@ troca('A: Botafogo (Brasil)', 'A: Santa Cruz (Brasil)')
 troca('Para buscar convocados, fotos e números no SofaScore, precisa da extensão <b>BFR Relatório Jogadores</b> neste Chrome (a mesma da Lista de Observação).',
       'Para atualizar os elencos (Transfermarkt e ogol), precisa da extensão <b>BFR Relatório Jogadores</b> neste Chrome.')
 
+# botão para trazer os elencos do Scout System
+troca("<button class=\"cz\" onclick=\"rxAtualizar(true)\" title=\"Todos os 40 times\">↻ Elencos: todos</button>",
+      "<button class=\"cz\" onclick=\"rxAtualizar(true)\" title=\"Todos os 40 times\">↻ Elencos: todos</button><button class=\"cz\" onclick=\"rxTrazerDoScoutSystem(true)\" title=\"Copia os elencos (só os jogadores) do Raio X do Scout System\">⇩ Elencos do Scout System</button>")
+
 # anexar arquivo: sem Storage no projeto do Santa Cruz — fica o link
 troca('<h4 style="margin:14px 0 6px">Anexar documento (PDF, imagem, planilha)</h4><input type="file" id="ft_arq" multiple onchange="addDocs(this.files)"><div id="ft_st" style="font-size:12px;color:#555;margin-top:4px"></div>',
       '<p style="font-size:12px;color:#555;margin-top:10px">Documento (PDF, planilha): suba no Google Drive e cole o link acima.</p>')
@@ -60,7 +64,7 @@ i = t.index('async function iniciar(){'); j = t.index('function trocarComp(')
 ADAPT = open(sys.argv[3] if len(sys.argv) > 3 else __file__.replace('montar_raiox.py', 'adaptador.js'), encoding='utf-8').read()
 t = t[:i] + ADAPT + '\n' + t[j:]
 
-for proibido in ['BOTAFOGO', 'escudo_botafogo', 'lista-observacao', 'firebase-database', 'SAF</i>']:
+for proibido in ['BOTAFOGO', 'escudo_botafogo', 'lista-observacao', '<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database', 'SAF</i>']:
     if proibido in t: raise SystemExit('sobrou: ' + proibido)
 open(dst, 'w', encoding='utf-8').write(t)
 print('ok', len(t))

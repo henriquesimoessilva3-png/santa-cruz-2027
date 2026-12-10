@@ -96,9 +96,41 @@ async function iniciar(){
     const u=await new Promise(ok=>{ const off=firebase.auth().onAuthStateChanged(x=>{ off(); ok(x); }); });
     if(!u) return rxTelaLogin();
     FS.db=firebase.firestore(); db={ref:rxRef}; storage=null;
-    try{ await rxGarantir(); }
+    try{ await rxGarantir(); await rxTrazerSeVazio(); }
     catch(e){ if((e&&e.code)==='permission-denied') return rxTelaLogin('O e-mail <b>'+esc(u.email||'')+'</b> não está liberado no Santa Cruz. Peça para incluir no firestore.rules, ou entre com outro.'); throw e; }
     db.ref(RAIZ+'/lista').on('value',s=>{ LISTA=s.val()||{}; montarSelComp(); if(!CID||!LISTA[CID]||LISTA[CID].apagada){ const k=Object.keys(LISTA).filter(k=>!LISTA[k].apagada).sort((a,b)=>(LISTA[b].criado||'').localeCompare(LISTA[a].criado||''))[0]; if(k) trocarComp(k); else render(); } else if(!_ouvindo) trocarComp(CID); });
     document.getElementById('stBanco').textContent='● salvo · '+(u.email||'');
   }catch(e){ document.getElementById('stBanco').textContent='sem conexão: '+((e&&e.message)||e); render(); }
+}
+/* 09/12/2026 — trazer os elencos que já estão no Raio X do Scout System (só os jogadores: convocados, posições,
+   data da atualização). Destaques, estrelas, status, campinho, observações e responsável NÃO vêm: são do Botafogo.
+   Lê com uma conexão à parte (app "ss", login anônimo, só leitura) e grava no Firestore do Santa Cruz.
+   Roda sozinho quando nenhum time do Santa Cruz tem elenco; o botão "⇩ Elencos do Scout System" refaz quando quiser. */
+const SS_CFG={apiKey:"AIzaSyBi4pOl1hkP8t-NcIMAhYuTGWtMcm290HE",authDomain:"scout-system-2026.firebaseapp.com",databaseURL:"https://scout-system-2026-default-rtdb.firebaseio.com",projectId:"scout-system-2026"};
+const SS_CAMPOS=['convocados','posicoes','atualizado'];
+function rxCarregaScript(src){ return new Promise((ok,er)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>er(new Error('não carregou '+src)); document.head.appendChild(s); }); }
+async function rxTrazerDoScoutSystem(perguntar){
+  if(perguntar&&!confirm('Trazer os elencos do Raio X do Scout System para os 40 times?\n\nSó os jogadores (elenco e posições). O elenco de cada time aqui é trocado pelo de lá. Destaques, estrelas e observações daqui não mudam.')) return;
+  const st=document.getElementById('stBanco'); st.textContent='trazendo elencos do Scout System…';
+  try{
+    await rxCarregaScript('https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js');
+    const app=firebase.apps.find(a=>a.name==='ss')||firebase.initializeApp(SS_CFG,'ss');
+    if(!app.auth().currentUser) await app.auth().signInAnonymously();
+    const sel=(await app.database().ref(`raiox/dados/${RX_CID}/selecoes`).once('value')).val()||{};
+    const u={}; let nt=0, nj=0;
+    for(const [k,s] of Object.entries(sel)){
+      if(!s||!s.convocados||!Object.keys(s.convocados).length) continue;
+      if(!RX_CLUBES.some(c=>'t'+c[1]===k)) continue;
+      SS_CAMPOS.forEach(c=>{ if(s[c]!=null) u[`selecoes/${k}/${c}`]=s[c]; });
+      nt++; nj+=Object.values(s.convocados).filter(c=>!c.oculto&&(c.cat||'elenco')==='elenco').length;
+    }
+    if(!nt){ st.textContent='o Scout System não devolveu elenco nenhum'; return; }
+    await db.ref(`${RAIZ}/dados/${RX_CID}`).update(u);
+    st.textContent=`● ${nt} times e ${nj} jogadores trazidos do Scout System`;
+  }catch(e){ st.textContent='não deu para trazer do Scout System: '+((e&&e.message)||e); console.error(e); }
+}
+async function rxTrazerSeVazio(){
+  try{ const sel=(await db.ref(`${RAIZ}/dados/${RX_CID}/selecoes`).once('value')).val()||{};
+    if(!Object.values(sel).some(s=>s&&s.convocados&&Object.keys(s.convocados).length)) await rxTrazerDoScoutSystem(false); }
+  catch(e){ console.error(e); }
 }
