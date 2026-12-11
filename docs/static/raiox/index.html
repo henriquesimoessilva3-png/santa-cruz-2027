@@ -310,6 +310,15 @@ body{background:#cfd3d8;font-family:Arial,Verdana,sans-serif;color:#111}
 .pgb2 button.tir:hover{background:#7a1f1f;border-color:#c33}.pgb2 button.inc{background:var(--ouro);color:#111;border-color:var(--ouro)}
 .jl .ct{display:inline-block;margin-left:5px;vertical-align:1px;font:700 9.5px/1 Arial;color:#cfe3f2;background:#0b1824;border:1px solid #2b4a63;border-left:3px solid var(--ciano);border-radius:3px;padding:2px 3px;letter-spacing:.2px;white-space:nowrap}
 .jl .ct.perto{border-left-color:var(--ouro);color:#ffe79a}.jl .ct.vence{border-left-color:#ff5c5c;color:#ffb3b3}.jl .ct.emp{border-left-style:dashed}
+/* 11/12/2026: na lista compacta o nome aparece inteiro, na linha de cima com o numero;
+   ano de nascimento e contrato vao pequenos para a linha de baixo, encostados na direita. */
+.wk.ap3 .jl{flex-wrap:wrap;row-gap:0;align-items:baseline;padding-top:var(--ex,0px);padding-bottom:calc(1px + var(--ex,0px))}
+.wk.ap3 .jl .nu{font-size:11.5px;line-height:1.05}
+.wk.ap3 .jl .no{flex:1 1 0;-webkit-line-clamp:2;line-height:1.05;overflow-wrap:anywhere}
+.wk.ap3 .jl .an,.wk.ap4 .jl .an{order:3;flex:0 0 100%;display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:8.5px;line-height:1;color:#8fa6b8}
+.wk.ap3 .jl .an .ct{margin-left:0;vertical-align:0;font-size:7.5px;padding:1px 3px;border-left-width:2px;letter-spacing:0}
+.wk.ap3 .jl:hover .an{visibility:visible}
+.wk.ap3 .jl .bts{top:1px}
 </style>
 </head>
 <body>
@@ -656,8 +665,8 @@ function mostrarZonas(campo,on){
 }
 // lista sem rolagem: alarga a coluna (até 34% da tela), depois aperta os cards, depois 4 por linha
 function caberJogs(){ const wk=document.querySelector('.wk'), j=wk&&wk.querySelector('.jogs'); if(!j) return;
-  const larg=[410,Math.min(480,innerWidth*.30),Math.min(520,innerWidth*.34),Math.min(620,innerWidth*.40)];
-  const passos=[[larg[0],''],[larg[1],''],[larg[1],'ap1'],[larg[2],'ap1'],[larg[2],'ap1 ap2'],[larg[3],'ap1 ap2 ap3'],[larg[3],'ap1 ap3 ap2 ap4']];
+  const larg=[410,Math.min(480,innerWidth*.30),Math.min(520,innerWidth*.34),Math.min(620,innerWidth*.40),Math.min(720,innerWidth*.46)];
+  const passos=[[larg[0],''],[larg[1],''],[larg[1],'ap1'],[larg[2],'ap1'],[larg[2],'ap1 ap2'],[larg[3],'ap1 ap2 ap3'],[larg[4],'ap1 ap2 ap3'],[larg[4],'ap1 ap3 ap2 ap4']];
   wk.style.setProperty('--ex','0px');
   for(const [w,cl] of passos){ wk.style.setProperty('--esq',Math.round(w)+'px'); wk.classList.remove('ap1','ap2','ap3','ap4'); cl&&cl.split(' ').forEach(c=>wk.classList.add(c)); if(j.scrollHeight<=j.clientHeight+1) break; }
   // sobrou espaço: engorda os cards até ocupar a coluna

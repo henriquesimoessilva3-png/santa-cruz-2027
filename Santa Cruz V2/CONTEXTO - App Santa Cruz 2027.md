@@ -220,3 +220,9 @@ Henrique: "Nota do ranking: pega do último ranking. Média da liga também já 
 - **Elencos:** na primeira abertura, se nenhum time tiver elenco, a página traz sozinha os jogadores do Raio X do Scout System (só `convocados`, `posicoes` e `atualizado`; destaques, estrelas, status, campinho, observações e responsável ficam de fora). O botão "⇩ Elencos do Scout System" refaz quando quiser; "↻ Elencos: todos" atualiza direto no Transfermarkt/ogol.
 - **Programa (10/12):** botão "📋 Programa" ao lado de Fontes e listas. Na lista do time, passar o mouse no jogador e clicar em **P** (fica uma bolinha amarela P). A tela do Programa junta todos, por posição, com filtro Série A / Série B e por time (chips), ✕ tira, ↺ inclui de novo, e busca pelo nome para incluir. Grava em `selecoes/<time>/programa/<pid>`. Código em `ferramentas/raiox/programa.js` e `programa.css`, injetados pelo `montar_raiox.py`.
 - **Fim de contrato na lista do time (10/12):** selo "DEZ/29" na linha de cima do card, ao lado do ano de nascimento, com barrinha colorida (vermelho até dez/2026, amarelo em 2027, verde-água depois; tracejada = empréstimo). O nome e o resto do card ficaram como eram. Função `rxCtLinha` em `programa.js`.
+
+### Raio X — nome inteiro na lista compacta (11/12/2026)
+Com o selo de contrato, o nome do jogador estava sendo cortado ("P....") na lista apertada (4 ou 5 por linha).
+Agora, nesses modos, o card tem duas linhas: número + **nome inteiro** em cima; ano de nascimento e selo do
+contrato **pequenos**, embaixo, à direita. Antes de passar para 5 por linha, a coluna dos jogadores alarga até
+46% da tela. Regras em `ferramentas/raiox/programa.css` (fim do arquivo) e 2 trocas em `montar_raiox.py`.

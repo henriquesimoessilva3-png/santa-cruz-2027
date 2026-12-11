@@ -75,6 +75,10 @@ troca("""<span class="bts"><span class="yt${c.youth?' on':''}\"""", """<span cla
 troca("""      ${selos(pp,bo)}
       <span class="bts"><span class="pg""", """      ${selos(pp,bo)}${rxNoProg(s,c.pid)?'<span class="pgb" title="No Programa">P</span>':''}
       <span class="bts"><span class="pg""")
+# 11/12/2026: com o contrato na lista, antes de ir para 5 por linha a coluna dos jogadores alarga ate 46% da tela
+troca("const larg=[410,Math.min(480,innerWidth*.30),Math.min(520,innerWidth*.34),Math.min(620,innerWidth*.40)];",
+      "const larg=[410,Math.min(480,innerWidth*.30),Math.min(520,innerWidth*.34),Math.min(620,innerWidth*.40),Math.min(720,innerWidth*.46)];")
+troca("[larg[3],'ap1 ap2 ap3'],[larg[3],'ap1 ap3 ap2 ap4']", "[larg[3],'ap1 ap2 ap3'],[larg[4],'ap1 ap2 ap3'],[larg[4],'ap1 ap3 ap2 ap4']")
 troca('<span class="an">${esc(c.nasc||\'\')}</span></div><span class="no">', '<span class="an">${esc(c.nasc||\'\')}${RX?rxCtLinha(c):\'\'}</span></div><span class="no">')
 t=t.replace('</style>', _css+'</style>', 1)
 troca('</body>', '<div id="prgOv" class="prg-ov"><div id="prgC"></div></div>\n<script>\n'+_js+'</script>\n</body>')
