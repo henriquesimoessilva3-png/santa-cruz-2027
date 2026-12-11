@@ -66,6 +66,11 @@ function prgRender(){
 /* Fim de contrato na lista do time (10/12/2026): selo pequeno no canto de baixo do card, "DEZ/29", com uma barrinha
    colorida à esquerda (vermelho até dez/2026, amarelo em 2027, verde-água depois). Empréstimo: barrinha tracejada. */
 const RX_MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+// idade do jogador, entre parenteses, para o card da lista (pela data de nascimento; sem ela, pelo ano)
+function rxIdade(c){ const m=String(c.dn||'').match(/(\d{2})\/(\d{2})\/(\d{4})/), h=new Date(); let i=null;
+  if(m){ i=h.getFullYear()-(+m[3]); if(h.getMonth()+1<+m[2]||(h.getMonth()+1===+m[2]&&h.getDate()<+m[1])) i--; }
+  else if(+c.nasc>1900) i=h.getFullYear()-(+c.nasc);
+  return i!=null&&i>10&&i<60?`<span class="id">(${i})</span>`:''; }
 function rxCtLinha(c){
   const m=String(c.contrato||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);
   if(!m) return '';

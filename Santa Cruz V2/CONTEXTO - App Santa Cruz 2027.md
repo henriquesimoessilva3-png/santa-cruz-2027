@@ -221,8 +221,11 @@ Henrique: "Nota do ranking: pega do último ranking. Média da liga também já 
 - **Programa (10/12):** botão "📋 Programa" ao lado de Fontes e listas. Na lista do time, passar o mouse no jogador e clicar em **P** (fica uma bolinha amarela P). A tela do Programa junta todos, por posição, com filtro Série A / Série B e por time (chips), ✕ tira, ↺ inclui de novo, e busca pelo nome para incluir. Grava em `selecoes/<time>/programa/<pid>`. Código em `ferramentas/raiox/programa.js` e `programa.css`, injetados pelo `montar_raiox.py`.
 - **Fim de contrato na lista do time (10/12):** selo "DEZ/29" na linha de cima do card, ao lado do ano de nascimento, com barrinha colorida (vermelho até dez/2026, amarelo em 2027, verde-água depois; tracejada = empréstimo). O nome e o resto do card ficaram como eram. Função `rxCtLinha` em `programa.js`.
 
-### Raio X — nome inteiro na lista compacta (11/12/2026)
-Com o selo de contrato, o nome do jogador estava sendo cortado ("P....") na lista apertada (4 ou 5 por linha).
-Agora, nesses modos, o card tem duas linhas: número + **nome inteiro** em cima; ano de nascimento e selo do
-contrato **pequenos**, embaixo, à direita. Antes de passar para 5 por linha, a coluna dos jogadores alarga até
-46% da tela. Regras em `ferramentas/raiox/programa.css` (fim do arquivo) e 2 trocas em `montar_raiox.py`.
+### Raio X — card da lista: NOME (idade) [contrato] (11/12/2026)
+Pedido do Henrique: o nome tem que aparecer inteiro; o número da camisa "não importa" e saiu do card; no lugar
+do ano de nascimento vai a **idade entre parênteses** e, logo depois, o selo pequeno do contrato (`DEZ/27`).
+Altura, data de nascimento e contrato completos continuam no card do campo (ao clicar no jogador) e no balão
+do mouse. Se não couber numa linha, quem desce é a idade/contrato (o nome nunca é cortado). Para caber, a
+coluna dos jogadores alarga até 46% da tela e fica em 4 por linha: o passo de "5 por linha" foi tirado no
+Raio X (era ele que escondia o contrato e cortava o nome). Onde: fim de `ferramentas/raiox/programa.css`,
+`rxIdade()` em `programa.js` e 3 trocas em `montar_raiox.py`. Idade = pela data de nascimento; sem data, pelo ano.
