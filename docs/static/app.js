@@ -359,6 +359,13 @@ function renderCampo() {
     '<span class="area a1"></span><span class="area a2"></span>' +
     '<span class="peq p1"></span><span class="peq p2"></span></div>';
   POSICOES.forEach(p => campo.appendChild(cardPos(p.c)));
+  /* versão celular: atalhos para cada posição no topo da lista */
+  marcarCelular();
+  if (ehCelular()) {
+    const nav = document.createElement('nav'); nav.className = 'cel-atalhos'; nav.setAttribute('aria-label', 'Ir para a posição');
+    nav.innerHTML = CEL_ORDEM.map(c => '<button type="button" data-cel-ir="' + c + '">' + sig(c) + '</button>').join('');
+    campo.prepend(nav);
+  }
   ajustarCampo();
 }
 
@@ -432,8 +439,28 @@ const COLUNA_ABERTA = new Set(['LE', 'LD', 'EE', 'ED']);
    Agora e mais simples e nao tem armadilha: as outras colunas somem, o campo para de
    escalar e a escolhida fica sozinha no meio, em tamanho normal. Mesmo elemento, mesmo
    lugar no DOM — arrastar, editar, ⋯, × e a ficha seguem funcionando. */
+/* VERSÃO CELULAR (12/12/2026, pedido do Henrique). Tela de até 760 px: o gramado escalado deixava os cards
+   minúsculos e sobrava campo vazio. No celular as posições viram uma lista, uma embaixo da outra, em tamanho de
+   leitura (do goleiro ao ataque), com atalhos no topo. É o MESMO DOM do campo — arrastar, salário, ⋯, × e ficha
+   seguem iguais; só o CSS (body.celular) e o ajustarCampo mudam. No computador nada muda. */
+const CEL_ORDEM = ['GOL', 'ZD', 'ZE', 'LD', 'LE', 'VOL', 'MED', 'MEI', 'ED', 'EE', 'CA'];
+/* tela estreita OU aparelho de toque com tela pequena (o celular às vezes abre a página com largura de computador) */
+function ehCelular() { return window.matchMedia('(max-width: 760px)').matches ||
+  (window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width || 9999, screen.height || 9999) <= 760); }
+function marcarCelular() { document.body.classList.toggle('celular', ehCelular()); }
+(function () {
+  const mq = window.matchMedia('(max-width: 760px)'); let antes = mq.matches;
+  const troca = () => { if (mq.matches === antes) return; antes = mq.matches; marcarCelular(); if (document.getElementById('campo')) renderCampo(); };
+  if (mq.addEventListener) mq.addEventListener('change', troca); else if (mq.addListener) mq.addListener(troca);
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-cel-ir]'); if (!b) return;
+    const el = document.querySelector('#campo .pos[data-pos="' + b.dataset.celIr + '"]');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+})();
 let POS_ZOOM = null;
 function posZoom(cod) {
+  if (ehCelular()) return;   /* no celular a lista já mostra cada posição em tamanho de leitura */
   POS_ZOOM = POS_ZOOM === cod ? null : cod;
   document.body.classList.toggle('com-zoom', !!POS_ZOOM);
   renderCampo();
@@ -862,6 +889,16 @@ function ajustarCampo() {
   /* com uma posicao ampliada nao ha o que distribuir nem o que escalar: as outras
      colunas estao escondidas e a escolhida fica no fluxo, centralizada pelo CSS */
   if (POS_ZOOM) { campo.style.transform = ''; campo.style.width = ''; return; }
+  marcarCelular();
+  if (ehCelular()) {   /* versão celular: lista, sem distribuir nem escalar */
+    campo.style.transform = ''; campo.style.width = ''; campo.style.minHeight = ''; campo.style.height = '';
+    campo.style.marginRight = ''; campo.style.marginBottom = ''; campo.style.setProperty('--fz', '1.1');
+    area.classList.remove('ajustado', 'ampliado');
+    /* nome inteiro: no celular o nome ganha a linha dele, embaixo dos quadradinhos */
+    $$('#campo .jog').forEach(el => { const nm = el.querySelector('.nm'); if (nm && el.dataset.nome && nm.textContent !== el.dataset.nome) nm.textContent = el.dataset.nome; });
+    const inf = $('#abasInfo'); if (inf) inf.textContent = 'versão celular · toque na sigla para ir à posição';
+    return;
+  }
   const info = $('#abasInfo');
   const zoom = escalaAtual();
 

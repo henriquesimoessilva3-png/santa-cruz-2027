@@ -4000,3 +4000,38 @@ body.claro .jog.titular:not(.niv-main):not(.niv-squad):not(.niv-youth){backgroun
 .jog.st-negociando{border-left-color:var(--roxo)!important}
 .jog.st-fechado{border-left-color:var(--verde)!important}
 .jog.st-encerrada{border-left-color:#e5484d!important}
+
+/* ---------- versão celular (12/12/2026): posições em lista, uma embaixo da outra ---------- */
+.cel-atalhos{display:none}
+body.celular .campo-area{padding:8px 8px 90px;overflow-x:hidden;overflow-y:auto}
+body.celular .campo{display:flex!important;flex-direction:column;gap:12px;padding:0 0 12px!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;
+  transform:none!important;overflow:visible!important;margin:0!important;
+  background:none!important;border:0!important;box-shadow:none!important;border-radius:0}
+body.celular .campo .marcacoes{display:none}
+body.celular .pos{position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+  width:100%!important;max-width:none!important;min-width:0!important;scroll-margin-top:58px;order:20}
+body.celular .pos[data-pos="GOL"]{order:1}body.celular .pos[data-pos="ZD"]{order:2}body.celular .pos[data-pos="ZE"]{order:3}
+body.celular .pos[data-pos="LD"]{order:4}body.celular .pos[data-pos="LE"]{order:5}body.celular .pos[data-pos="VOL"]{order:6}
+body.celular .pos[data-pos="MED"]{order:7}body.celular .pos[data-pos="MEI"]{order:8}body.celular .pos[data-pos="ED"]{order:9}
+body.celular .pos[data-pos="EE"]{order:10}body.celular .pos[data-pos="CA"]{order:11}
+body.celular .pos .jog{padding:7px 9px}
+body.celular .pos .jog-meta{white-space:normal}
+body.celular .pos .jog-sal{width:auto}
+body.celular .pos .jog-sal input{font-size:14px;width:86px;min-width:86px}
+body.celular .pos .pos-topo{padding:10px 12px 8px}
+body.celular .pos .pos-pe{padding:7px 12px}
+body.celular .cel-atalhos{display:flex;flex-wrap:wrap;gap:6px;order:0;position:sticky;top:-8px;z-index:6;
+  padding:8px 0;background:var(--fundo)}
+body.celular .cel-atalhos button{flex:1 0 auto;min-width:46px;height:34px;padding:0 10px;border-radius:17px;
+  border:1px solid var(--borda2);background:var(--fundo3);color:var(--tinta);font-weight:700;font-size:12.5px}
+body.celular .cel-atalhos button:active{background:var(--coral);border-color:var(--coral);color:#fff}
+body.celular .pos .jog-nome{flex-wrap:wrap;row-gap:3px}
+body.celular .pos .jog-nome .nm{flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip;width:auto}
+body.celular .vn-aba small,body.celular .vn-dica{display:none!important}
+body.celular .vn-aba{padding:7px 9px!important}
+html:has(body.celular),body.celular{overflow-x:hidden}
+body.celular .topo{flex-wrap:wrap;gap:6px 10px;padding:8px 10px}
+body.celular .marca{flex:1 1 auto;min-width:0}
+body.celular .kpis{order:3;flex:1 1 100%;flex-wrap:wrap;gap:6px 14px;overflow:visible}
+body.celular .acoes{order:2;margin-left:0;flex:1 1 100%;justify-content:flex-start}
