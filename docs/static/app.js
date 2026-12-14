@@ -3862,6 +3862,13 @@ async function montarFicha(j, modo) {
       resumoF = '<div class="fi-resumo">' + resFis + resTec + '</div>';
     }
   } catch (e) { resumoF = ''; }
+  /* 14/12/2026 — goleiro: ficha própria só com o técnico de goleiro (static/goleiro_ficha.js), cores contra o goleiro de quem sobe */
+  if (jSub.p === 'GOL' && typeof window.golFicha === 'function') {
+    const gkLiga = VN && fichaComp() === 'liga';
+    const h = window.golFicha(j, dados, { liga: gkLiga });
+    if (h) return { titulo, perfil, sub, cabeca, corpo: h, aviso: '',
+      rodape: 'Goleiro: indicadores do radar de goleiro (Wyscout). Régua = média do goleiro dos times que subiram na Brasil B 2022–26 (estudo Goleiros); média e melhor = ' + (gkLiga ? 'goleiros da ' + (j.l || 'liga dele') : 'goleiros da Brasil B') + ' com 900+ min. O botão ao lado troca a média e o melhor para a liga dele.' };
+  }
   /* 18/10 (16h30) — visão nova, Série B: 5 colunas — Físico (com o tipo físico em cima) e, sob uma linha só, as 4 do técnico
      (Defensivo · Ofensivo · Passe · Participação em gols) com a seta técnica em cima */
   if (compSobe && typeof window.subidaFicha === 'function') {

@@ -4047,3 +4047,20 @@ body.celular .topo{flex-wrap:wrap;gap:6px 10px;padding:8px 10px}
 body.celular .marca{flex:1 1 auto;min-width:0}
 body.celular .kpis{order:3;flex:1 1 100%;flex-wrap:wrap;gap:6px 14px;overflow:visible}
 body.celular .acoes{order:2;margin-left:0;flex:1 1 100%;justify-content:flex-start}
+
+/* 14/12/2026 — ficha do goleiro (static/goleiro_ficha.js) */
+.gk-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start;padding:4px 15px 10px}
+.gk-grid .fi-grupo{max-width:none;width:100%;min-width:0}
+.gk-grid .fi-linha.sf{font-size:14px;padding:3px 0}
+.gk-grid .fi-linha.sf.cab{font-size:10px}
+.gk-grid .fi-linha.sf .fi-barra{height:9px}
+.gk-grid h4.sf-gh{font-size:12px}
+.gk-grid h4.sf-gh.gk-neu{background:#334155;color:#e2e8f0}
+.gk-resumo{padding:6px 15px}
+.gk-resumo strong{color:var(--tinta);font-weight:700}
+.gk-col2{display:grid;gap:12px}
+#fiCorpo .gk-grid .fi-linha.sf.sf6,.gk-grid .fi-linha.sf.sf6{grid-template-columns:minmax(150px,1.5fr) 64px minmax(80px,1.6fr) 58px 58px 58px!important}
+.gk-est{font-size:9px;color:var(--tinta3);border:1px solid var(--tinta3);border-radius:4px;padding:0 4px;margin-left:4px;font-weight:500}
+.gk-curto{color:#f59e0b;font-weight:700}
+.gk-resumo .fi-res b i{font-style:normal;font-size:1.15em}
+@media (max-width:760px){.gk-grid{grid-template-columns:minmax(0,1fr);padding:4px 6px}#fiCorpo .gk-grid .fi-linha.sf.sf6,.gk-grid .fi-linha.sf.sf6{grid-template-columns:minmax(96px,1.4fr) 44px minmax(30px,1fr) 40px 40px 40px!important}.gk-grid .fi-linha.sf{font-size:12.5px}}
