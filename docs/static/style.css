@@ -4064,3 +4064,4 @@ body.celular .acoes{order:2;margin-left:0;flex:1 1 100%;justify-content:flex-sta
 .gk-curto{color:#f59e0b;font-weight:700}
 .gk-resumo .fi-res b i{font-style:normal;font-size:1.15em}
 @media (max-width:760px){.gk-grid{grid-template-columns:minmax(0,1fr);padding:4px 6px}#fiCorpo .gk-grid .fi-linha.sf.sf6,.gk-grid .fi-linha.sf.sf6{grid-template-columns:minmax(96px,1.4fr) 44px minmax(30px,1fr) 40px 40px 40px!important}.gk-grid .fi-linha.sf{font-size:12.5px}}
+.gk-foco{font-size:9px;color:#fff;background:#2563eb;border-radius:4px;padding:0 5px;margin-left:4px;font-weight:700}
