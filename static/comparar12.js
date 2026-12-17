@@ -262,7 +262,9 @@
     const cw = (box && box.clientWidth) || fr.clientWidth || 1200;
     const st = fr.previousElementSibling ? fr.previousElementSibling.offsetHeight + 4 : 0;
     const ch = box ? box.clientHeight - st - 6 : h;
-    const z = Math.min(1, (cw - 4) / 1440, ch > 200 ? ch / h : 1);
+    /* 17/12 (Henrique: a tela de 12 meses ficou minúscula): encaixa só pela LARGURA, pode crescer até 1,35× para ler bem;
+       a altura rola na vertical (antes reduzia para caber inteiro na altura e a letra sumia) */
+    const z = Math.max(0.5, Math.min(1.35, (cw - 8) / 1440));
     ifr.style.width = '1440px'; ifr.style.height = h + 'px'; ifr.style.border = '0'; ifr.style.transformOrigin = '0 0'; ifr.style.transform = 'scale(' + z + ')';
     fr.style.width = Math.ceil(1440 * z) + 'px'; fr.style.height = Math.ceil(h * z) + 'px'; fr.style.margin = '0 auto';
   }
