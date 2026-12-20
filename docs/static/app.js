@@ -2480,6 +2480,7 @@ async function fbIniciar() {
       listarCenarios();
       manuaisCarregar();
       if (u) nuvemConferirAberto();
+      if (u) abrirGrupoPadrao();
     });
     return true;
   } catch (e) { FB.erro = String((e && e.message) || e); return false; }
@@ -2555,6 +2556,24 @@ async function cenNuvemLer() {
    da tela e' da nuvem e la' existe uma gravacao mais nova que a ultima conhecida por este navegador,
    a nuvem manda — recarrega o grupo e diz quem gravou e quando. Roda uma vez por abertura. */
 let nuvemConferido = false;
+/* 20/12/2026 (Henrique): quem entra já cai no campograma do clube, sem precisar achar o grupo no seletor.
+   Só abre sozinho quando a tela ainda não está num grupo salvo (quem já trabalha num grupo continua nele) e
+   uma vez por navegador — se a pessoa trocar de grupo depois, o app não a puxa de volta. */
+const GRUPO_PADRAO = 'SANTA CRUZ 2027', CHAVE_PADRAO = 'sc2027_padrao_aberto';
+async function abrirGrupoPadrao() {
+  try {
+    if (estado.id || localStorage.getItem(CHAVE_PADRAO)) return;
+    const norm = t => String(t || '').trim().toUpperCase();
+    const g = (await cenNuvemLer()).filter(c => norm(c.nome) === GRUPO_PADRAO)
+      .sort((x, y) => String(y.atualizado || '').localeCompare(String(x.atualizado || '')))[0];
+    if (!g) return;
+    localStorage.setItem(CHAVE_PADRAO, '1');
+    await abrirCenario(g.id);
+    if (BASE.length) reancorar();
+    $('#selCenario').value = g.id;
+  } catch (e) {}
+}
+
 async function nuvemConferirAberto() {
   if (nuvemConferido || !FB.pronto || !FB.usuario || !estado.id || !String(estado.id).startsWith('nuv-')) return;
   nuvemConferido = true;
