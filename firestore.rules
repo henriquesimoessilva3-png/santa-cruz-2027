@@ -31,7 +31,9 @@ service cloud.firestore {
                   'eduardofreeland@gmail.com',
                   'jrmannarino@hotmail.com',
                   'lucioguisilva@gmail.com',
-                  'danilo@matixcapital.com'
+                  'danilo@matixcapital.com',
+                  'operations@logistixinc.com',
+                  'juancajigas@fujurcapital.com'
                   /* uma linha por pessoa, com vírgula antes:
                      , 'outra.pessoa@gmail.com' */
                 ];
