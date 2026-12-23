@@ -125,11 +125,19 @@
       liga: p.querySelector('#simLiga').value, letra: p.querySelector('#simLetra').value, minMin: +p.querySelector('#simMin').value || 0 }; rodar(); };
     p.querySelectorAll('select,input').forEach(el => { el.addEventListener('change', muda); });
     p.querySelector('#simLista').addEventListener('click', e => {
+      /* 23/12 (Henrique): o ＋ põe o jogador no campograma que está aberto, na posição dele; o nome continua abrindo a ficha */
+      const ad = e.target.closest('[data-sim-add]');
+      if (ad) { const j = BASE.find(x => String(x.id) === ad.dataset.simAdd); if (!j || typeof adicionarDaBase !== 'function' || typeof estado === 'undefined') return;
+        const pos = j.p; if (!estado.elenco[pos]) estado.elenco[pos] = [];
+        if (!estado.elenco[pos].some(x => x.jid === j.id)) { const antes = posAtual; try { posAtual = pos; adicionarDaBase(j.id); } finally { posAtual = antes; } }
+        if (noCampo(j)) ad.outerHTML = '<span class="sim-ja" title="já está no campograma aberto">✓ no campograma</span>';
+        return; }
       const b = e.target.closest('[data-sim-cmp]'); if (b) { const j = BASE.find(x => String(x.id) === b.dataset.simCmp); if (j && window.compararCom) { p.classList.add('oculta'); window.compararCom(j); } return; }
       const a = e.target.closest('[data-sim-ficha]'); if (a) { e.preventDefault(); const id = a.dataset.simFicha; p.classList.add('oculta'); if (typeof abrirFicha === 'function') abrirFicha(/^\d+$/.test(id) ? +id : id); }
     });
     return p;
   }
+  const noCampo = j => { try { return Object.values(estado.elenco || {}).some(l => (l || []).some(x => x.jid === j.id)); } catch (e) { return false; } };
   const letraOk = (l, f) => !f || (f === 'Ap' ? l === 'A+' : f === 'A' ? (l === 'A' || l === 'A+') : f === 'B' ? (l && l !== 'C') : true);
   const fmtZ = z => (z >= 0 ? '+' : '') + z.toFixed(1).replace('.', ',');
   let corrida = 0;
@@ -164,7 +172,7 @@
       linhas.map(x => { const j = x.j, c = x.sim >= 70 ? 'v' : x.sim >= 55 ? 'a' : 'n';
         return '<tr><td><a href="#" data-sim-ficha="' + esc(j.id) + '"><b>' + esc(j.n) + '</b></a></td><td>' + esc(j.t || '') + ' <span class="sim-liga">· ' + esc(j.l || '') + '</span></td>' +
           '<td class="n">' + (j.id_ || '—') + '</td><td>' + letraH(x.L) + '</td><td>' + seta(j) + '</td><td class="n">' + pc(x.passaF, x.totF) + '</td><td class="n">' + pc(x.passaT, x.totT) + '</td>' +
-          '<td class="n"><span class="sim-pct sim-' + c + '">' + x.sim + '%</span></td><td><button class="bt mini" data-sim-cmp="' + esc(j.id) + '" title="abrir a comparação lado a lado na ficha">⇆ comparar</button></td></tr>'; }).join('') + '</tbody></table>' +
+          '<td class="n"><span class="sim-pct sim-' + c + '">' + x.sim + '%</span></td><td class="sim-acoes">' + (noCampo(j) ? '<span class="sim-ja" title="já está no campograma aberto">✓ no campograma</span>' : '<button class="bt mini sim-add" data-sim-add="' + esc(j.id) + '" title="adicionar ao campograma aberto, em ' + esc(NOME[j.p] || j.p) + '">＋ campograma</button>') + ' <button class="bt mini" data-sim-cmp=""' + esc(j.id) + '" title="abrir a comparação lado a lado na ficha">⇆ comparar</button></td></tr>'; }).join('') + '</tbody></table>' +
       '<div class="sim-nota">Régua: média e desvio da Série B na posição. Positivos = acima da média (faltas e cartões: abaixo). Físico: SkillCorner · técnico: Wyscout (arquivo da posição). ' + R.res.length + ' jogadores comparados.</div>';
   }
   function abrir() {

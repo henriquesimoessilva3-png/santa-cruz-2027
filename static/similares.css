@@ -31,3 +31,4 @@
 
 /* 23/12: o cabeçalho da lista gruda no topo da janela (antes parava no meio, por cima de uma linha) */
 .sim-tab thead th{position:sticky;top:0;z-index:2;background:var(--fundo2)}
+.sim-acoes{white-space:nowrap}.sim-add{border-color:#2f9e5b;color:#6fd69a}.sim-ja{font-size:11px;color:#6fd69a;margin-right:4px}
