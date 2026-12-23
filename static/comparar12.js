@@ -227,7 +227,7 @@
     ];
     const box = ([t, x]) => '<div class="li"><b>' + t + '</b><p>' + x + '</p></div>';
     const CSS_APP = '.pg{height:auto;min-height:1018px;overflow:visible} .fonte{position:static;margin-top:10px} .vazio{padding:10px;color:#8a93a0;font-size:11px} span.fo{display:inline-block;background:#1b212b}' +
-      '@media screen{.pg{width:1900px;min-height:0} .lay{grid-template-columns:540px minmax(0,1fr)} .tec{grid-template-columns:repeat(3,minmax(0,1fr))}' +
+      '@media screen{.pg{width:auto;min-height:0} .lay{grid-template-columns:540px minmax(0,1fr)} .tec{grid-template-columns:repeat(3,minmax(0,1fr))}' +
       /* 23/12 (Henrique: duplicava foto e dados dos jogadores): na tela do app a faixa de cima da ficha já mostra foto, nome, clube e idade; aqui ficam só os números. O PDF continua com tudo. */
       ' .cab0{display:none} .jg .fo{display:none} .jd .s,.jd .s2{display:none} .jd h2{font-size:15px} .jg{padding:6px 12px}}' +
       '@media print{html,body{background:#11151c} .pg{zoom:.78;min-height:0;page-break-after:auto;break-after:auto}}';
@@ -268,9 +268,20 @@
     /* 23/12 (Henrique: "deixando todos os itens à vista"; a visão completa só aparecia com o Chrome em 33%):
        na tela a página tem 1900px, com Passe, Ataque e Defesa lado a lado (menos alta), e é reduzida para caber
        INTEIRA na área da ficha, na largura e na altura. O PDF continua no formato de 1440px (regra @media print). */
-    const W = 1900, z = Math.max(0.35, Math.min(1.35, (cw - 8) / W, ch > 200 ? ch / h : 1));
-    ifr.style.width = W + 'px'; ifr.style.height = h + 'px'; ifr.style.border = '0'; ifr.style.transformOrigin = '0 0'; ifr.style.transform = 'scale(' + z + ')';
-    fr.style.width = Math.ceil(W * z) + 'px'; fr.style.height = Math.ceil(h * z) + 'px'; fr.style.margin = '0 auto';
+    /* 23/12 (2): usa também as sobras dos lados — a página alarga até ficar no formato da área (mais larga = menos alta) */
+    let W = 1900, hh = h;
+    if (d && d.body && ch > 200) for (let i = 0; i < 3; i++) {
+      ifr.style.width = W + 'px';
+      hh = Math.max(d.body.scrollHeight, 500);
+      const alvo = Math.round(W * Math.sqrt(((cw - 8) / ch) / (W / hh)));
+      const nW = Math.max(1900, Math.min(3200, alvo));
+      if (Math.abs(nW - W) < 30) break; W = nW;
+    }
+    ifr.style.width = W + 'px'; hh = d && d.body ? Math.max(d.body.scrollHeight, 500) : hh;
+    const z = Math.max(0.35, Math.min(1.35, (cw - 8) / W, ch > 200 ? ch / hh : 1));
+    const h2 = hh;
+    ifr.style.height = h2 + 'px'; ifr.style.border = '0'; ifr.style.transformOrigin = '0 0'; ifr.style.transform = 'scale(' + z + ')';
+    fr.style.width = Math.ceil(W * z) + 'px'; fr.style.height = Math.ceil(h2 * z) + 'px'; fr.style.margin = '0 auto';
   }
   function barra(corpo, par) {
     controles(par);
