@@ -28,3 +28,6 @@
 .sim-pct.sim-n{background:var(--fundo3);color:var(--tinta2)}
 .sim-dica,.sim-nota{font-size:12px;color:var(--tinta3);padding:8px 2px}
 .sim-vaz{color:var(--tinta3)}
+
+/* 23/12: o cabeçalho da lista gruda no topo da janela (antes parava no meio, por cima de uma linha) */
+.sim-tab thead th{position:sticky;top:0;z-index:2;background:var(--fundo2)}

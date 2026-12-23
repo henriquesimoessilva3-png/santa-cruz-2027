@@ -34,6 +34,9 @@
     for (const pk in b.jogadores) { const o = {}; b.jogadores[pk].forEach(([id, v]) => { const nm = b.kpis[id]; if (nm && typeof v === 'number' && isFinite(v)) o[nm[1]] = v; }); porPk.set(pk, o); }
     return (tecMemo[pos] = { porPk, nomes: b.kpis.map(x => x[1]) });
   }
+  const SUL = ['Brazil', 'Argentina', 'Uruguay', 'Colombia', 'Paraguay', 'Chile', 'Ecuador', 'Peru', 'Bolivia', 'Venezuela'];
+  const ehBr = j => (j.nac || '').trim() === 'Brazil' || /Brazil/i.test(j.psp || '') || (!(j.nac || '').trim() && typeof ehEstrangeiroBase === 'function' && !ehEstrangeiroBase(j) && /^Brasil/.test(j.l || ''));
+  const ehSul = j => SUL.includes((j.nac || '').trim()) || SUL.some(p => String(j.psp || '').includes(p));
   function regua(vals) {   /* média e desvio-padrão */
     const v = vals.filter(x => typeof x === 'number' && isFinite(x)); if (v.length < 8) return null;
     const m = v.reduce((s, x) => s + x, 0) / v.length; const sd = Math.sqrt(v.reduce((s, x) => s + (x - m) * (x - m), 0) / v.length);
@@ -84,7 +87,10 @@
     };
     let res = [];
     for (const j0 of cands) {
-      if (opts.br && typeof ehEstrangeiroBase === 'function' && ehEstrangeiroBase(j0)) continue;
+      /* 23/12 (Henrique): além de "só brasileiros", "só sul-americanos" e "sul-americanos sem brasileiros" */
+      if (opts.br && !opts.nac) opts.nac = 'br';
+      if (opts.nac) { const br = ehBr(j0), sa = br || ehSul(j0);
+        if (opts.nac === 'br' && !br) continue; if (opts.nac === 'sa' && !sa) continue; if (opts.nac === 'sax' && (!sa || br)) continue; }
       if (opts.idMax && j0.id_ && j0.id_ > opts.idMax) continue;
       if (opts.liga === 'br' && !/^Brasil/.test(j0.l || '')) continue;
       if (opts.liga === 'fora' && /^Brasil/.test(j0.l || '')) continue;
@@ -99,7 +105,7 @@
   }
 
   /* ---------- tela ---------- */
-  let ESTADO = { pos: '', lados: true, br: false, idMax: 0, liga: '', letra: '', minMin: 600 };
+  let ESTADO = { pos: '', lados: true, nac: '', idMax: 0, liga: '', letra: '', minMin: 600 };
   function painel() {
     let p = $('#simPainel'); if (p) return p;
     p = document.createElement('div'); p.id = 'simPainel'; p.className = 'sim-painel oculta';
@@ -107,7 +113,7 @@
       '<div class="sim-filtros"><select id="simPos"></select><label><input type="checkbox" id="simLados"> os dois lados</label>' +
       '<select id="simLetra"><option value="">Letra: todas</option><option value="A">A ou A+</option><option value="Ap">só A+</option><option value="B">B ou melhor</option></select>' +
       '<select id="simLiga"><option value="">Todas as ligas</option><option value="br">Só Brasil</option><option value="fora">Fora do Brasil</option></select>' +
-      '<label><input type="checkbox" id="simBr"> só brasileiros</label><label>idade até <input type="number" id="simId" min="16" max="45" placeholder="—"></label>' +
+      '<select id="simNac" title="nacionalidade do jogador (a do passaporte também conta)"><option value="">Nacionalidade: todas</option><option value="br">Só brasileiros</option><option value="sa">Só sul-americanos</option><option value="sax">Sul-americanos sem brasileiros</option></select><label>idade até <input type="number" id="simId" min="16" max="45" placeholder="—"></label>' +
       '<label>min. ≥ <input type="number" id="simMin" min="0" step="100"></label></div>' +
       '<div id="simAlvo" class="sim-alvo"></div><div id="simLista" class="sim-lista"></div></div>';
     document.body.appendChild(p);
@@ -115,7 +121,7 @@
     p.addEventListener('click', e => { if (e.target === p) p.classList.add('oculta'); });
     const sel = p.querySelector('#simPos');
     sel.innerHTML = Object.keys(NOME).map(k => '<option value="' + k + '">' + (typeof sig === 'function' ? sig(k) : k) + ' · ' + NOME[k] + '</option>').join('');
-    const muda = () => { ESTADO = { pos: sel.value, lados: p.querySelector('#simLados').checked, br: p.querySelector('#simBr').checked, idMax: +p.querySelector('#simId').value || 0,
+    const muda = () => { ESTADO = { pos: sel.value, lados: p.querySelector('#simLados').checked, nac: p.querySelector('#simNac').value, idMax: +p.querySelector('#simId').value || 0,
       liga: p.querySelector('#simLiga').value, letra: p.querySelector('#simLetra').value, minMin: +p.querySelector('#simMin').value || 0 }; rodar(); };
     p.querySelectorAll('select,input').forEach(el => { el.addEventListener('change', muda); });
     p.querySelector('#simLista').addEventListener('click', e => {
@@ -166,7 +172,7 @@
     const p = painel(); const sel = p.querySelector('#simPos');
     let pos = alvo.p; try { const c = comPosCampo(alvo); if (c && c.p && NOME[c.p]) pos = c.p; } catch (e) {}
     if (!NOME[pos]) pos = 'VOL';
-    sel.value = pos; ESTADO.pos = pos; p.querySelector('#simLados').checked = ESTADO.lados; p.querySelector('#simMin').value = ESTADO.minMin || '';
+    sel.value = pos; ESTADO.pos = pos; p.querySelector('#simLados').checked = ESTADO.lados; p.querySelector('#simNac').value = ESTADO.nac || ''; p.querySelector('#simMin').value = ESTADO.minMin || '';
     p.classList.remove('oculta'); rodar();
   }
   /* botão na ficha, ao lado do "comparar com jogador" */
