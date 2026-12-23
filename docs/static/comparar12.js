@@ -239,7 +239,8 @@
     ];
     const box = ([t, x]) => '<div class="li"><b>' + t + '</b><p>' + x + '</p></div>';
     const CSS_APP = '.pg{height:auto;min-height:1018px;overflow:visible} .fonte{position:static;margin-top:10px} .vazio{padding:10px;color:#8a93a0;font-size:11px} span.fo{display:inline-block;background:#1b212b}' +
-      '@media screen{.pg{width:auto;min-height:0} .lay{grid-template-columns:540px minmax(0,1fr)} .tec{grid-template-columns:repeat(3,minmax(0,1fr))}' +
+      /* 23/12 (Henrique: "tira essa barra de rolagem"): o quadro nunca rola por dentro; ele é que cresce até caber tudo */
+      '@media screen{html,body{overflow:hidden} .pg{width:auto;min-height:0} .lay{grid-template-columns:540px minmax(0,1fr)} .tec{grid-template-columns:repeat(3,minmax(0,1fr))}' +
       /* 23/12 (Henrique: duplicava foto e dados dos jogadores): na tela do app a faixa de cima da ficha já mostra foto, nome, clube e idade; aqui ficam só os números. O PDF continua com tudo. */
       ' .cab0{display:none} .jg .fo{display:none} .jd .s,.jd .s2{display:none} .jd h2{font-size:15px} .jg{padding:6px 12px}}' +
       '@media print{html,body{background:#11151c} .pg{zoom:.78;min-height:0;page-break-after:auto;break-after:auto}}';
@@ -290,6 +291,8 @@
       if (Math.abs(nW - W) < 30) break; W = nW;
     }
     ifr.style.width = W + 'px'; hh = d && d.body ? Math.max(d.body.scrollHeight, 500) : hh;
+    /* se alguma tabela passar da largura, o quadro alarga até caber (antes aparecia barra de rolagem dentro dele) */
+    if (d && d.body) for (let i = 0; i < 3; i++) { const sw = Math.max(d.documentElement.scrollWidth, d.body.scrollWidth); if (sw <= W + 1) break; W = sw + 2; ifr.style.width = W + 'px'; hh = Math.max(d.body.scrollHeight, 500); }
     const z = Math.max(0.35, Math.min(1.35, (cw - 8) / W, ch > 200 ? ch / hh : 1));
     const h2 = hh;
     ifr.style.height = h2 + 'px'; ifr.style.border = '0'; ifr.style.transformOrigin = '0 0'; ifr.style.transform = 'scale(' + z + ')';
