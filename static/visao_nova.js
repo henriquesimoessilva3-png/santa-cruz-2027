@@ -208,7 +208,7 @@
   const SA_LIGAS = ['Argentina A', 'Argentina B', 'Colombia A', 'Colombia B', 'Equador A', 'Equador B', 'Paraguai', 'Uruguai', 'Chile', 'Peru', 'Bolivia', 'Venezuela'];
   const SA_PAISES = ['Brazil', 'Argentina', 'Uruguay', 'Colombia', 'Paraguay', 'Chile', 'Ecuador', 'Peru', 'Bolivia', 'Venezuela'];
   const MERCADOS = [['b', 'Série B'], ['sa', 'Ligas sul-americanas'], ['ext', 'Sul-americanos no exterior'], ['tres', 'Os três mercados']];
-  let contagem = null, contagemN = -1, mercado = ler('vnfMercado') || 'b';
+  let contagem = null, contagemN = -1, mercado = ler('vnfMercado') || 'b', listas = null, matSel = null;
   function grupoDe(j) {
     if (j.manual) return null;   /* 20/10: card à mão leva a liga de referência (Série B) como liga — não entra na contagem por mercado */
     if (j.l === 'Brasil B') return 'b';
@@ -221,6 +221,7 @@
     if (typeof BASE === 'undefined' || !BASE.length || typeof tipoLetra !== 'function' || !window.CONSULTA) return null;
     if (contagem && contagemN === BASE.length) return contagem;
     const c = {}; POS10.forEach(p => { c[p[0]] = {}; ['b', 'sa', 'ext'].forEach(g => { c[p[0]][g] = { 'A+': 0, A: 0, B: 0, C: 0 }; }); });
+    const ls = {};   /* 23/12: quem são os jogadores de cada célula (clique na célula abre a lista) */
     BASE.forEach(b => {
       if (!c[b.p]) return;
       const g = grupoDe(b); if (!g) return;
@@ -228,9 +229,9 @@
       let l = null; try { l = tipoLetra(j); if (l === 'A' && typeof tipoMais === 'function' && tipoMais(j)) l = 'A+'; } catch (e) {}
       if (!l) return;
       try { const r = typeof csRegistro === 'function' ? csRegistro(b) : null; if (r && r.vet) return; } catch (e) {}
-      c[b.p][g][l]++;
+      c[b.p][g][l]++; (ls[b.p + '|' + g + '|' + l] = ls[b.p + '|' + g + '|' + l] || []).push(b);
     });
-    contagem = c; contagemN = BASE.length; return c;
+    contagem = c; listas = ls; contagemN = BASE.length; return c;
   }
   /* o que cada letra quer dizer na posição: vem dos tipos do estudo (CONSULTA.pref / cai / cen) e das regras do app.js */
   function significado(pos) {
@@ -241,6 +242,28 @@
     if (pos === 'MED') return { 'A+': '—', A: 'Motor de volume (volume acima de +0,5 e explosão não abaixo de −0,5, seja qual for o tipo)', B: tipos.filter(t => !cai.includes(t)).join(' · ') + ' · Explosivo, pouco volume', C: cai.join(' · ') };
     if (pos === 'MEI') return { 'A+': '—', A: pref.join(' · '), B: meio.join(' · ') + ' · Explosivo, pouco volume', C: cai.join(' · ') };
     return { 'A+': pref.join(' · ') + ' + volume (explosão e volume acima de +0,5)', A: pref.join(' · '), B: meio.join(' · ') + ' · Explosivo, pouco volume', C: cai.join(' · ') };
+  }
+  /* 23/12/2026 (Henrique): clicar na célula mostra quem são os jogadores; e a nota diz de quando é a base */
+  function matJogs(pos, l) {
+    if (!listas) return [];
+    const gs = mercado === 'tres' ? ['b', 'sa', 'ext'] : [mercado], ps = pos === '*' ? POS10.map(p => p[0]) : [pos];
+    let o = []; ps.forEach(p => gs.forEach(g => { o = o.concat(listas[p + '|' + g + '|' + l] || []); }));
+    return o.sort((a, b) => (+b.min || 0) - (+a.min || 0));
+  }
+  function matLista() {
+    if (!matSel || !listas) return '';
+    const js = matJogs(matSel.p, matSel.l), pn = matSel.p === '*' ? 'Todas as posições' : (POS10.find(p => p[0] === matSel.p) || [0, matSel.p])[1];
+    const mn = (MERCADOS.find(m => m[0] === mercado) || [0, ''])[1], fora = mercado !== 'b', todas = matSel.p === '*';
+    return '<div class="vnf-lista" id="vnfLista"><div class="vnf-lista-t"><span class="tipo-abc tipo-' + (matSel.l === 'A+' ? 'Ap' : matSel.l) + '">' + matSel.l + '</span> <b>' + esc(pn) + ' · ' + esc(mn) + '</b> — <b>' + js.length + '</b> jogador' + (js.length === 1 ? '' : 'es') + ', do que mais jogou para o que menos jogou <button type="button" class="vnf-lista-x" title="fechar a lista">×</button></div>' +
+      '<div class="vnf-lista-g">' + js.map(j => '<span><a data-jn="' + esc(j.n) + '" data-jt="' + esc(j.t || '') + '" data-jid="' + esc(String(j.id)) + '" title="ver ficha">' + esc(j.n) + '</a><small>' + (todas ? esc(j.p) + ' · ' : '') + esc(j.t || '') + (fora ? ' · ' + esc(j.l || '') : '') + (j.id_ ? ' · ' + esc(String(j.id_)) + ' anos' : '') + (j.min ? ' · ' + Number(j.min).toLocaleString('pt-BR') + ' min' : '') + '</small></span>').join('') + '</div></div>';
+  }
+  function matQuando() {
+    if (!listas) return '';
+    const MES = { jan: 'jan', fev: 'fev', mar: 'mar', abr: 'abr', mai: 'mai', jun: 'jun', jul: 'jul', ago: 'ago', set: 'set', out: 'out', nov: 'nov', dez: 'dez' }, cont = {};
+    const gs = mercado === 'tres' ? ['b', 'sa', 'ext'] : [mercado];
+    Object.keys(listas).forEach(k => { if (gs.includes(k.split('|')[1])) listas[k].forEach(j => { if (j.fis_rec) cont[j.fis_rec] = (cont[j.fis_rec] || 0) + 1; }); });
+    const top = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0], m = top && /^([a-z]{3})(\d{2})$/.exec(top);
+    return '<b>De quando é:</b> ' + (mercado === 'b' ? 'jogadores da Brasil B na temporada 2026' : 'jogadores da base atual do app') + (m && MES[m[1]] ? ', com o físico do SkillCorner atualizado em ' + MES[m[1]] + '/' + m[2] + ' para a maioria' : '') + '.';
   }
   function vnfMatriz() {
     const el = $('#vnfMatriz'); if (!el || !window.CONSULTA) return;
@@ -255,7 +278,7 @@
       /* 23/12 (Henrique: "o que é esse 9, o que é esse 17%?"): o número vem escrito — "9 jogadores · 17% da posição" — e antes do texto;
          a regra do A+ (explosão e volume acima de +0,5), igual em todas as linhas, foi para o cabeçalho da coluna */
       const curto = t => String(t).replace(' + volume (explosão e volume acima de +0,5)', ' + volume').replace(' + explosão (volume e explosão acima de +0,5)', ' + explosão');
-      return '<tr><th>' + esc(p[1]) + '<small>' + (c ? soma + ' jogadores com letra' : 'carregando…') + '</small></th>' + L.map(l => '<td class="' + (sig[l] === '—' ? 'vnf-nao' : '') + '">' +
+      return '<tr><th>' + esc(p[1]) + '<small>' + (c ? soma + ' jogadores com letra' : 'carregando…') + '</small></th>' + L.map(l => '<td class="' + (sig[l] === '—' ? 'vnf-nao' : '') + (c && n[l] ? ' vnf-clic' : '') + (matSel && matSel.p === p[0] && matSel.l === l ? ' vnf-sel' : '') + '"' + (c && n[l] ? ' data-p="' + p[0] + '" data-l="' + l + '" title="clique para ver os ' + n[l] + ' jogadores"' : '') + '>' +
         (sig[l] === '—' ? '<span class="vnf-vaz">não existe</span>' :
         (c ? '<span class="vnf-n"><b>' + n[l] + '</b> jogador' + (n[l] === 1 ? '' : 'es') + ' · <em>' + (soma ? Math.round(100 * n[l] / soma) : 0) + '%</em> da posição</span>' : '') +
         '<span class="vnf-sig">' + esc(curto(sig[l])) + '</span>') + '</td>').join('') + '</tr>';
@@ -265,11 +288,14 @@
     el.innerHTML = '<div class="vnf-mat vnf-mat2"><div class="vnf-topo"><h3>O que é cada letra, posição a posição — e quantos jogadores há em cada uma</h3>' +
       '<div class="vnf-chips">' + MERCADOS.map(m => '<button type="button" data-m="' + m[0] + '"' + (m[0] === mercado ? ' class="on"' : '') + '>' + esc(m[1]) + '</button>').join('') + '</div></div>' +
       '<table class="vnf-tab"><thead><tr><th>Posição</th>' + L.map(l => '<th>' + chip(l) + (l === 'A+' ? ' <small>o tipo do A com explosão e volume acima de +0,5</small>' : '') + '</th>').join('') + '</tr></thead><tbody>' + corpo +
-      (c ? '<tr class="vnf-tot"><th>Todas as posições<small>' + somaT + ' jogadores com letra</small></th>' + L.map(l => '<td><span class="vnf-n"><b>' + tot[l] + '</b> jogadores · <em>' + (somaT ? Math.round(100 * tot[l] / somaT) : 0) + '%</em> do total</span></td>').join('') + '</tr>' : '') +
-      '</tbody></table>' +
-      '<p class="vnf-nota">Contagem pela letra do app (a mesma dos cards), só quem tem físico rastreado (5 jogos ou mais) e não está vetado; em cada célula, o número é quantos jogadores da posição têm aquela letra e o percentual é a fatia deles entre os da posição com letra, no mercado escolhido. ' +
+      (c ? '<tr class="vnf-tot"><th>Todas as posições<small>' + somaT + ' jogadores com letra</small></th>' + L.map(l => '<td class="vnf-clic' + (matSel && matSel.p === '*' && matSel.l === l ? ' vnf-sel' : '') + '" data-p="*" data-l="' + l + '" title="clique para ver os jogadores"><span class="vnf-n"><b>' + tot[l] + '</b> jogadores · <em>' + (somaT ? Math.round(100 * tot[l] / somaT) : 0) + '%</em> do total</span></td>').join('') + '</tr>' : '') +
+      '</tbody></table>' + matLista() +
+      '<p class="vnf-nota">' + matQuando() + ' Clique em qualquer célula para ver os jogadores. Contagem pela letra do app (a mesma dos cards), só quem tem físico rastreado (5 jogos ou mais) e não está vetado; em cada célula, o número é quantos jogadores da posição têm aquela letra e o percentual é a fatia deles entre os da posição com letra, no mercado escolhido. ' +
       'As segundas divisões de Argentina, Colômbia e Equador não têm dado físico. A lista nominal está em Mercado › Tipo físico A+, A e B.</p></div>';
     el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mercado = b.dataset.m; gravar('vnfMercado', mercado); vnfMatriz(); });
+    el.querySelectorAll('td[data-p]').forEach(td => td.onclick = () => { const s = { p: td.dataset.p, l: td.dataset.l }; matSel = matSel && matSel.p === s.p && matSel.l === s.l ? null : s; vnfMatriz(); if (matSel) { const x = $('#vnfLista'); if (x) x.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+    const fx = el.querySelector('.vnf-lista-x'); if (fx) fx.onclick = () => { matSel = null; vnfMatriz(); };
+    el.querySelectorAll('.vnf-lista [data-jn]').forEach(a => a.onclick = () => { if (typeof window.csJanela === 'function' && window.csJanela(a.dataset.jn, a.dataset.jt) !== false) return; if (typeof abrirFicha === 'function') abrirFicha(a.dataset.jid); });
     if (!c) setTimeout(vnfMatriz, 1000);   /* a BASE ainda está chegando: tenta de novo */
   }
 
