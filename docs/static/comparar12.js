@@ -55,6 +55,15 @@
     let ok = cs.filter(c => clubeOk(c) && idadeOk(c));
     if (ok.length > 1) { const xs = ok.filter(c => nk(c.nome) === nk(j.n) || nk(c.completo) === nk(j.nc || '')); if (xs.length) ok = xs; }
     if (ok.length === 1) { const v = { id: ok[0].id, nasc: ok[0].nasc, nome: ok[0].nome, completo: ok[0].completo, clube: ok[0].clube, foto: ok[0].foto, escudo: ok[0].escudo }; lsSet('wy:' + pk, v); return v; }
+    /* 23/12 (caso Edson Fernando: cadastro no Karpaty, Wyscout já no Remo): o clube mudou, mas a data de nascimento do
+       cadastro (Transfermarkt/levantamento) bate com um único candidato de mesmo nome — é ele, sem perguntar */
+    if (ok.length !== 1) {
+      let nasc = null; try { const pf = typeof perfilExtraDe === 'function' ? await perfilExtraDe(j) : null; nasc = pf && pf.nasc ? String(pf.nasc).slice(0, 10) : null; } catch (e) {}
+      if (nasc) {
+        const mesmo = cs.filter(c => c.nasc && String(c.nasc).slice(0, 10) === nasc && (nk(c.nome) === nk(j.n) || nk(c.completo || '') === nk(j.nc || j.n) || nk(c.completo || '').includes(nk(j.n)) || nk(j.nc || '').includes(nk(c.nome))));
+        if (mesmo.length === 1) { const o = mesmo[0], v = { id: o.id, nasc: o.nasc, nome: o.nome, completo: o.completo, clube: o.clube, foto: o.foto, escudo: o.escudo }; lsSet('wy:' + pk, v); return v; }
+      }
+    }
     return { escolher: (ok.length ? ok : cs.filter(idadeOk)).slice(0, 8) };
   }
   async function idSc(wy, j) {
