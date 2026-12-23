@@ -67,15 +67,18 @@
   }
   async function dados(j) {
     const wy = await idWy(j); if (wy.escolher) return wy;
-    const de = de12(), chave = 'd:' + pkDe(j) + ':' + hojeISO(), c0 = lsGet()[chave]; if (c0) return Object.assign({ wyId: wy }, c0);
-    const tec = await ext({ tipo: 'wy_12m', id: wy.id, de });
+    /* 23/12: guarda por 7 dias (antes só o dia) e busca técnico e físico ao mesmo tempo — o ↻ força buscar de novo */
+    const de = de12(), chave = 'd:' + pkDe(j), c0 = lsGet()[chave];
+    if (c0 && c0.em && (Date.now() - new Date(c0.em).getTime()) < 7 * 864e5) return Object.assign({ wyId: wy }, c0);
+    const [tec, fis0] = await Promise.all([
+      ext({ tipo: 'wy_12m', id: wy.id, de }),
+      idSc(wy, j).then(async sc => { if (!sc) return { sc: null }; const r = await ext({ tipo: 'sc_fisico', id: sc.id, datas: [de] }); return { sc, fis: r && r.ok && !r.vazio ? { jogos: r.jogos, linha: r.linha } : null }; }).catch(() => ({ sc: null }))
+    ]);
     if (tec.erro) throw new Error(tec.erro);
-    const sc = await idSc(wy, j);
-    let fis = null;
-    if (sc) { const r = await ext({ tipo: 'sc_fisico', id: sc.id, datas: [de] }); if (r && r.ok && !r.vazio) fis = { jogos: r.jogos, linha: r.linha }; }
-    const o = { de, tec, fis, sc: !!sc };
+    const sc = fis0.sc, fis = fis0.fis || null;
+    const o = { de, tec, fis, sc: !!sc, em: hojeISO() };
     /* guarda só o dia de hoje (o Wyscout muda a cada rodada) */
-    try { const all = lsGet(); Object.keys(all).filter(k => k.startsWith('d:') && !k.endsWith(hojeISO())).forEach(k => delete all[k]); all[chave] = o; localStorage.setItem(LS, JSON.stringify(all)); } catch (e) { /* cheio */ }
+    try { const all = lsGet(); Object.keys(all).filter(k => k.startsWith('d:') && (!all[k] || !all[k].em || (Date.now() - new Date(all[k].em).getTime()) > 7 * 864e5)).forEach(k => delete all[k]); all[chave] = o; localStorage.setItem(LS, JSON.stringify(all)); } catch (e) { /* cheio */ }
     return Object.assign({ wyId: wy }, o);
   }
 
@@ -255,7 +258,7 @@
     c.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { modo = b.dataset.m; try { localStorage.setItem(LS_MODO, modo); } catch (x) {} aplicar(); });
     const pdf = c.querySelector('#c12Pdf'); if (pdf) pdf.onclick = () => { const w = document.getElementById('c12If'); if (w && w.contentWindow) { w.contentWindow.focus(); w.contentWindow.print(); } };
     const re = c.querySelector('#c12Re'); if (re) re.onclick = () => { const k = window.cmpAtual && window.cmpAtual(); if (!k) return;
-      const all = lsGet(); [k.a, k.b].forEach(j => { delete all['d:' + pkDe(j) + ':' + hojeISO()]; }); try { localStorage.setItem(LS, JSON.stringify(all)); } catch (x) {} delete EST[par]; aplicar(); };
+      const all = lsGet(); [k.a, k.b].forEach(j => { delete all['d:' + pkDe(j)]; }); try { localStorage.setItem(LS, JSON.stringify(all)); } catch (x) {} delete EST[par]; aplicar(); };
   }
   function ajustaIf() {
     const ifr = document.getElementById('c12If'); if (!ifr) return;
@@ -289,7 +292,7 @@
     if (modo !== '12m') { if (bx) bx.remove(); if (typeof caberFicha === 'function') caberFicha(); return; }
     if (!bx) { bx = document.createElement('div'); bx.id = 'cmp12Box'; corpo.prepend(bx); }
     const e = EST[par] || {};
-    const st = e.st === 'busca' ? '⏳ buscando no Wyscout e no SkillCorner…' : e.st === 'erro' ? '✖ ' + e.msg : '';
+    const st = e.st === 'busca' ? '⏳ buscando no Wyscout e no SkillCorner (os dois jogadores ao mesmo tempo; da próxima vez abre na hora, os dados ficam guardados por 7 dias — ↻ atualiza)…' : e.st === 'erro' ? '✖ ' + e.msg : '';
     bx.innerHTML = (st ? '<div class="c12-st">' + st + '</div>' : '') + (e.st === 'escolher' ? e.html : '') +
       (e.st === 'ok' ? '<div class="c12-fr"><iframe id="c12If" title="comparativo 12 meses"></iframe></div>' : '');
     bx.querySelectorAll('.c12-op').forEach(b => b.onclick = () => { lsSet('wy:' + b.dataset.pk, JSON.parse(b.dataset.v)); delete EST[par]; aplicar(); });
@@ -311,9 +314,9 @@
       const v = await ext({ tipo: 'ping' });
       if (v.erro) throw new Error('semext');
       if (!verMaior(v.versao, VERSAO_MIN)) throw new Error('A extensão BFR Busca Jogador está na versão ' + v.versao + '; o comparativo pede a ' + VERSAO_MIN + ' (clique no ↻ dela em chrome://extensions).');
-      const [da, db] = [await dados(A), await dados(B)];
+      const [da, db] = await Promise.all([dados(A), dados(B)]);
       if (da.escolher || db.escolher) { EST[par] = { st: 'escolher', html: (da.escolher ? escolhaHtml(A, da.escolher) : '') + (db.escolher ? escolhaHtml(B, db.escolher) : '') }; aplicar(); return; }
-      let pa = null, pb = null; try { pa = await perfilExtraDe(A); } catch (e) {} try { pb = await perfilExtraDe(B); } catch (e) {}
+      const [pa, pb] = await Promise.all([Promise.resolve().then(() => perfilExtraDe(A)).catch(() => null), Promise.resolve().then(() => perfilExtraDe(B)).catch(() => null)]);
       EST[par] = { st: 'ok', doc: doc(A, B, pa, pb, da, db) };
     } catch (e) {
       const m = String(e && e.message || e);
