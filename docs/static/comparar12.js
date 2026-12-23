@@ -227,7 +227,9 @@
     ];
     const box = ([t, x]) => '<div class="li"><b>' + t + '</b><p>' + x + '</p></div>';
     const CSS_APP = '.pg{height:auto;min-height:1018px;overflow:visible} .fonte{position:static;margin-top:10px} .vazio{padding:10px;color:#8a93a0;font-size:11px} span.fo{display:inline-block;background:#1b212b}' +
-      '@media screen{.pg{width:1900px;min-height:0} .lay{grid-template-columns:540px minmax(0,1fr)} .tec{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
+      '@media screen{.pg{width:1900px;min-height:0} .lay{grid-template-columns:540px minmax(0,1fr)} .tec{grid-template-columns:repeat(3,minmax(0,1fr))}' +
+      /* 23/12 (Henrique: duplicava foto e dados dos jogadores): na tela do app a faixa de cima da ficha já mostra foto, nome, clube e idade; aqui ficam só os números. O PDF continua com tudo. */
+      ' .cab0{display:none} .jg .fo{display:none} .jd .s,.jd .s2{display:none} .jd h2{font-size:15px} .jg{padding:6px 12px}}' +
       '@media print{html,body{background:#11151c} .pg{zoom:.78;min-height:0;page-break-after:auto;break-after:auto}}';
     return '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(nA + ' x ' + nB + ' - ultimos 12 meses') + '</title><style>' + CSS_DOC + CSS_APP + '</style></head><body><div class="pg">' +
       '<div class="cab0"><h1>' + esc(nA) + ' × ' + esc(nB) + (A.p ? ' · ' + esc(A.p) : '') + '</h1><span>Últimos 12 meses · ' + br(da.de) + ' a ' + br(da.tec.ate || hojeISO()) + ' · Wyscout (técnico, jogos oficiais) e SkillCorner (físico)</span></div>' +
