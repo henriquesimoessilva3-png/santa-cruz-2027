@@ -194,6 +194,7 @@
       (b8 ? '<details class="vnf-mais"><summary>' + esc(b8.titulo) + ' — o documento completo</summary><article class="esv-doc"><div class="esv-doc-meta">' + esc(b8.grupo) + ' · ' + dataBR(b8.data) + '</div>' + b8.html + '</article></details>' : '') +
       '</div>';
     vnfMatriz();
+    setTimeout(() => { if (window.b16Recalcular) window.b16Recalcular(0); }, 0);
     /* o painel "Perfil físico por posição" da aba Físico vem para cá (é o mesmo nó; volta quando a visão atual é religada) */
     const painel = $('#fsPainelEstudo'), alvo = $('#vnfPainel');
     if (painel && alvo) { alvo.appendChild(painel); const d = painel.querySelector('details.fse'); if (d) d.open = false; }
@@ -454,9 +455,36 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const NOME = { LD: 'Lateral direito', ZD: 'Zagueiro pela direita', ZE: 'Zagueiro pela esquerda', LE: 'Lateral esquerdo', VOL: 'Volante', MED: 'Médio', MEI: 'Meia', ED: 'Extremo pela direita', EE: 'Extremo pela esquerda', CA: 'Centroavante' };
   const FX = { Todos: 'todos', Sobe: 'em quem subiu', Meio: 'no meio', Cai: 'em quem caiu' };
+  /* 23/12/2026 (Henrique: "o texto fala de 22 a 25, mas embaixo aparece jogador de 2026 — tem que trazer só de 22 a 25"):
+     o arquivo gerado (b16) traz também os titulares de 2026. Aqui a tabela e as listas ficam só com 2022–2025:
+     os números da tabela são refeitos a partir das próprias listas, sem 2026 (mesma conta do estudo). */
+  const ANO_MAX = 2025, ate = l => (l || []).filter(r => +r[2] <= ANO_MAX);
+  window.b16Recalcular = function (tent) {
+    const art = document.querySelector('#pgVnFisico .vnf-quantos'), B = window.B16_LISTAS;
+    if (!art || !B) { if ((tent || 0) < 20) setTimeout(() => window.b16Recalcular((tent || 0) + 1), 500); return; }
+    if (art.dataset.anos) return; art.dataset.anos = '2022-' + ANO_MAX;
+    const pc = (a, b) => (b ? Math.round(100 * a / b) : 0) + '%', LS = ['A+', 'A', 'B', 'C'], fxs = { Sobe: 'subiu', Meio: 'meio', Cai: 'caiu' };
+    let geral = 0;
+    art.querySelectorAll('table').forEach(tb => {
+      const sp = tb.querySelector('.b16c'); if (!sp) return;
+      const pos = sp.dataset.k.split('~')[0], todos = LS.reduce((a, l) => a.concat(ate(B[pos + '~' + l + '~Todos'])), []);
+      const T = todos.length, S = todos.filter(r => r[3] === 'subiu').length, M = todos.filter(r => r[3] === 'meio').length, C = todos.filter(r => r[3] === 'caiu').length;
+      geral += T;
+      tb.querySelectorAll('.b16c').forEach(e => { const [, l, fx] = e.dataset.k.split('~'), t = ate(B[pos + '~' + l + '~Todos']);
+        const n = fx === 'Todos' ? t.length : t.filter(r => r[3] === fxs[fx]).length;
+        e.innerHTML = '<b>' + n + '</b> (' + (fx === 'Todos' ? pc(n, T) : pc(n, t.length)) + ')';
+        if (fx === 'Todos') { const s = t.filter(r => r[3] === 'subiu').length, td = e.closest('tr').lastElementChild, st = td && td.querySelector('strong');
+          if (st) st.textContent = t.length && S ? ((s / t.length) / (S / T)).toFixed(1).replace('.', ',') : '—'; } });
+      const p = tb.previousElementSibling, nm = p && p.querySelector('strong');
+      if (p && nm && /titulares/.test(p.textContent)) p.innerHTML = '<strong>' + esc(nm.textContent) + '</strong> — ' + T + ' titulares: <strong>' + S + '</strong> em quem subiu · <strong>' + M + '</strong> no meio · <strong>' + C + '</strong> em quem caiu';
+    });
+    const intro = art.querySelector('h2 + p');
+    if (intro) intro.insertAdjacentHTML('afterbegin', '<b>Só as temporadas 2022 a ' + ANO_MAX + ': ' + geral.toLocaleString('pt-BR') + ' titulares</b> (a temporada 2026 fica de fora desta tabela e das listas). ');
+  };
   document.addEventListener('click', ev => {
     const el = ev.target.closest && ev.target.closest('.b16c'); if (!el) return;
-    const L = window.B16_LISTAS && window.B16_LISTAS[el.dataset.k]; if (!L) return;
+    const L0 = window.B16_LISTAS && window.B16_LISTAS[el.dataset.k]; if (!L0) return;
+    const L = ate(L0);
     ev.preventDefault();
     const [pos, letra, fx] = el.dataset.k.split('~');
     const aberto = el.closest('tr').nextElementSibling;
@@ -464,12 +492,12 @@
     const tr = document.createElement('tr'); tr.className = 'b16-lista'; tr.dataset.k = el.dataset.k;
     /* 23/12 (Henrique: "não dá pra entender quem está em qual lista"): três colunas — quem subiu, meio de tabela, quem caiu —
        sempre com todos os titulares da posição e da letra; a coluna do número clicado fica destacada */
-    const T = (window.B16_LISTAS && window.B16_LISTAS[pos + '~' + letra + '~Todos']) || L;
+    const T = ate((window.B16_LISTAS && window.B16_LISTAS[pos + '~' + letra + '~Todos']) || L0);
     const G = [['subiu', 'Subiu', 'v', 'Sobe'], ['meio', 'Meio de tabela', 'a', 'Meio'], ['caiu', 'Caiu', 'r', 'Cai']];
     const col = g => { const js = T.filter(r => r[3] === g[0]).sort((a, b) => b[2] - a[2] || String(a[0]).localeCompare(String(b[0])));
       return '<div class="b16-col' + (fx === g[3] ? ' on' : '') + (js.length > 24 ? ' b16-larga' : '') + '"><h5><i class="b16-' + g[2] + '">' + g[1] + '</i> <b>' + js.length + '</b> titular' + (js.length === 1 ? '' : 'es') + ' · <b>' + (T.length ? Math.round(100 * js.length / T.length) : 0) + '%</b> dos ' + T.length + '</h5><div>' +
         (js.length ? js.map(r => '<span><b>' + esc(r[0]) + '</b> · ' + esc(r[1]) + ' · ' + r[2] + ' <em>' + esc(r[4]) + '</em></span>').join('') : '<span><em>ninguém</em></span>') + '</div></div>'; };
-    tr.innerHTML = '<td colspan="6"><div class="b16-box"><b>' + esc(NOME[pos] || pos) + ' · letra ' + esc(letra) + ' — ' + T.length + ' titulares da Série B, separados pelo que aconteceu com o time no ano</b> <small>(clique de novo no número para fechar)</small><div class="b16-cols">' + G.map(col).join('') + '</div></div></td>';
+    tr.innerHTML = '<td colspan="6"><div class="b16-box"><b>' + esc(NOME[pos] || pos) + ' · letra ' + esc(letra) + ' — ' + T.length + ' titulares da Série B 2022–' + ANO_MAX + ', separados pelo que aconteceu com o time no ano</b> <small>(clique de novo no número para fechar)</small><div class="b16-cols">' + G.map(col).join('') + '</div></div></td>';
     el.closest('tr').after(tr);
   });
 })();
