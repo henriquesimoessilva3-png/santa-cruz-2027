@@ -252,18 +252,22 @@
       const sig = significado(p[0]);
       const n = {}; L.forEach(l => { n[l] = c ? (mercado === 'tres' ? ['b', 'sa', 'ext'].reduce((s, g) => s + c[p[0]][g][l], 0) : c[p[0]][mercado][l]) : null; tot[l] += n[l] || 0; });
       const soma = L.reduce((s, l) => s + (n[l] || 0), 0);
-      return '<tr><th>' + esc(p[1]) + '<small>' + (c ? soma + ' com letra' : 'carregando…') + '</small></th>' + L.map(l => '<td class="' + (sig[l] === '—' ? 'vnf-nao' : '') + '">' +
-        (sig[l] === '—' ? '<span class="vnf-vaz">não existe</span>' : '<span class="vnf-sig">' + esc(sig[l]) + '</span>' +
-        (c ? '<span class="vnf-n"><b>' + n[l] + '</b> <em>' + (soma ? Math.round(100 * n[l] / soma) : 0) + '%</em></span>' : '')) + '</td>').join('') + '</tr>';
+      /* 23/12 (Henrique: "o que é esse 9, o que é esse 17%?"): o número vem escrito — "9 jogadores · 17% da posição" — e antes do texto;
+         a regra do A+ (explosão e volume acima de +0,5), igual em todas as linhas, foi para o cabeçalho da coluna */
+      const curto = t => String(t).replace(' + volume (explosão e volume acima de +0,5)', ' + volume').replace(' + explosão (volume e explosão acima de +0,5)', ' + explosão');
+      return '<tr><th>' + esc(p[1]) + '<small>' + (c ? soma + ' jogadores com letra' : 'carregando…') + '</small></th>' + L.map(l => '<td class="' + (sig[l] === '—' ? 'vnf-nao' : '') + '">' +
+        (sig[l] === '—' ? '<span class="vnf-vaz">não existe</span>' :
+        (c ? '<span class="vnf-n"><b>' + n[l] + '</b> jogador' + (n[l] === 1 ? '' : 'es') + ' · <em>' + (soma ? Math.round(100 * n[l] / soma) : 0) + '%</em> da posição</span>' : '') +
+        '<span class="vnf-sig">' + esc(curto(sig[l])) + '</span>') + '</td>').join('') + '</tr>';
     };
     const corpo = POS10.map(linha).join('');
     const somaT = L.reduce((s, l) => s + tot[l], 0);
-    el.innerHTML = '<div class="vnf-mat"><h3>O que é cada letra, posição a posição — e quantos jogadores há em cada uma</h3>' +
-      '<div class="vnf-chips">' + MERCADOS.map(m => '<button type="button" data-m="' + m[0] + '"' + (m[0] === mercado ? ' class="on"' : '') + '>' + esc(m[1]) + '</button>').join('') + '</div>' +
-      '<table class="vnf-tab"><thead><tr><th>Posição</th>' + L.map(l => '<th>' + chip(l) + '</th>').join('') + '</tr></thead><tbody>' + corpo +
-      (c ? '<tr class="vnf-tot"><th>Todas as posições<small>' + somaT + ' com letra</small></th>' + L.map(l => '<td><span class="vnf-n"><b>' + tot[l] + '</b> <em>' + (somaT ? Math.round(100 * tot[l] / somaT) : 0) + '%</em></span></td>').join('') + '</tr>' : '') +
+    el.innerHTML = '<div class="vnf-mat vnf-mat2"><div class="vnf-topo"><h3>O que é cada letra, posição a posição — e quantos jogadores há em cada uma</h3>' +
+      '<div class="vnf-chips">' + MERCADOS.map(m => '<button type="button" data-m="' + m[0] + '"' + (m[0] === mercado ? ' class="on"' : '') + '>' + esc(m[1]) + '</button>').join('') + '</div></div>' +
+      '<table class="vnf-tab"><thead><tr><th>Posição</th>' + L.map(l => '<th>' + chip(l) + (l === 'A+' ? ' <small>o tipo do A com explosão e volume acima de +0,5</small>' : '') + '</th>').join('') + '</tr></thead><tbody>' + corpo +
+      (c ? '<tr class="vnf-tot"><th>Todas as posições<small>' + somaT + ' jogadores com letra</small></th>' + L.map(l => '<td><span class="vnf-n"><b>' + tot[l] + '</b> jogadores · <em>' + (somaT ? Math.round(100 * tot[l] / somaT) : 0) + '%</em> do total</span></td>').join('') + '</tr>' : '') +
       '</tbody></table>' +
-      '<p class="vnf-nota">Contagem pela letra do app (a mesma dos cards), só quem tem físico rastreado (5 jogos ou mais) e não está vetado; o percentual é dentro da posição, no mercado escolhido. ' +
+      '<p class="vnf-nota">Contagem pela letra do app (a mesma dos cards), só quem tem físico rastreado (5 jogos ou mais) e não está vetado; em cada célula, o número é quantos jogadores da posição têm aquela letra e o percentual é a fatia deles entre os da posição com letra, no mercado escolhido. ' +
       'As segundas divisões de Argentina, Colômbia e Equador não têm dado físico. A lista nominal está em Mercado › Tipo físico A+, A e B.</p></div>';
     el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mercado = b.dataset.m; gravar('vnfMercado', mercado); vnfMatriz(); });
     if (!c) setTimeout(vnfMatriz, 1000);   /* a BASE ainda está chegando: tenta de novo */
