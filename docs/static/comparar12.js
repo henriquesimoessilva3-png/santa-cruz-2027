@@ -227,6 +227,7 @@
     ];
     const box = ([t, x]) => '<div class="li"><b>' + t + '</b><p>' + x + '</p></div>';
     const CSS_APP = '.pg{height:auto;min-height:1018px;overflow:visible} .fonte{position:static;margin-top:10px} .vazio{padding:10px;color:#8a93a0;font-size:11px} span.fo{display:inline-block;background:#1b212b}' +
+      '@media screen{.pg{width:1900px;min-height:0} .lay{grid-template-columns:540px minmax(0,1fr)} .tec{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
       '@media print{html,body{background:#11151c} .pg{zoom:.78;min-height:0;page-break-after:auto;break-after:auto}}';
     return '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(nA + ' x ' + nB + ' - ultimos 12 meses') + '</title><style>' + CSS_DOC + CSS_APP + '</style></head><body><div class="pg">' +
       '<div class="cab0"><h1>' + esc(nA) + ' × ' + esc(nB) + (A.p ? ' · ' + esc(A.p) : '') + '</h1><span>Últimos 12 meses · ' + br(da.de) + ' a ' + br(da.tec.ate || hojeISO()) + ' · Wyscout (técnico, jogos oficiais) e SkillCorner (físico)</span></div>' +
@@ -262,11 +263,12 @@
     const cw = (box && box.clientWidth) || fr.clientWidth || 1200;
     const st = fr.previousElementSibling ? fr.previousElementSibling.offsetHeight + 4 : 0;
     const ch = box ? box.clientHeight - st - 6 : h;
-    /* 17/12 (Henrique: a tela de 12 meses ficou minúscula): encaixa só pela LARGURA, pode crescer até 1,35× para ler bem;
-       a altura rola na vertical (antes reduzia para caber inteiro na altura e a letra sumia) */
-    const z = Math.max(0.5, Math.min(1.35, (cw - 8) / 1440));
-    ifr.style.width = '1440px'; ifr.style.height = h + 'px'; ifr.style.border = '0'; ifr.style.transformOrigin = '0 0'; ifr.style.transform = 'scale(' + z + ')';
-    fr.style.width = Math.ceil(1440 * z) + 'px'; fr.style.height = Math.ceil(h * z) + 'px'; fr.style.margin = '0 auto';
+    /* 23/12 (Henrique: "deixando todos os itens à vista"; a visão completa só aparecia com o Chrome em 33%):
+       na tela a página tem 1900px, com Passe, Ataque e Defesa lado a lado (menos alta), e é reduzida para caber
+       INTEIRA na área da ficha, na largura e na altura. O PDF continua no formato de 1440px (regra @media print). */
+    const W = 1900, z = Math.max(0.35, Math.min(1.35, (cw - 8) / W, ch > 200 ? ch / h : 1));
+    ifr.style.width = W + 'px'; ifr.style.height = h + 'px'; ifr.style.border = '0'; ifr.style.transformOrigin = '0 0'; ifr.style.transform = 'scale(' + z + ')';
+    fr.style.width = Math.ceil(W * z) + 'px'; fr.style.height = Math.ceil(h * z) + 'px'; fr.style.margin = '0 auto';
   }
   function barra(corpo, par) {
     controles(par);
