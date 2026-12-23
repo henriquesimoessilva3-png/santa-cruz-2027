@@ -155,6 +155,8 @@
       '(com volume também alto, <b>A+</b>), o do meio virou <b>B</b> e o de menor intensidade virou <b>C</b>. Cada jogador recebe a letra do tipo de que está mais perto. ' +
       'É a mesma letra dos cards do campograma, da lista Tipo físico A+, A e B e do Banco de consulta.</p></div>' +
       '<div id="vnfMatriz"></div>' +
+      /* 23/12 (Henrique): a concentração — quanto de cada letra está em quem sobe, no meio e em quem cai — vem logo depois da matriz */
+      (b15Tab ? '<article class="esv-doc vnf-quantos">' + b15Tab + '</article>' : '') +
       '<div class="vnf-escopo"><b>De onde vem o estudo.</b> ' +
       '<span><b>Físico:</b> SkillCorner, rastreio de todos os jogos da Série B de <b>2022 a 2026</b> (goleiro não é rastreado).</span> ' +
       '<span><b>Técnico:</b> Wyscout, as mesmas temporadas.</span> ' +
@@ -185,7 +187,6 @@
       '</tbody></table></details></div></div>' +
       /* 18/10 (23h55): o estudo vai para o fim, fechado — a página começa pelas tabelas dos jogadores */
       /* 19/10: a tabela "Quantos de cada letra…" sai da regra completa e fica aberta, logo depois das letras e dos indicadores */
-      (b15Tab ? '<article class="esv-doc vnf-quantos">' + b15Tab + '</article>' : '') +
       '<div id="vnfPainel"></div>' +
       (b15 ? '<details class="vnf-mais"><summary>' + esc(b15.titulo) + ' — a regra completa</summary><article class="esv-doc"><div class="esv-doc-meta">' + esc(b15.grupo) + ' · ' + dataBR(b15.data) + '</div>' + b15Regra + '</article></details>' : '') +
       (b8 ? '<details class="vnf-mais"><summary>' + esc(b8.titulo) + ' — o documento completo</summary><article class="esv-doc"><div class="esv-doc-meta">' + esc(b8.grupo) + ' · ' + dataBR(b8.data) + '</div>' + b8.html + '</article></details>' : '') +
@@ -254,7 +255,7 @@
   /* 23/12 (2) — Henrique: a lista abre LOGO ABAIXO da posição clicada, empurrando as de baixo, com os jogadores das quatro letras,
      cada um na coluna da sua letra, do melhor físico para o pior (média dos desvios de explosão e de volume contra a Série B do setor) */
   function matSub(pos) {
-    const L = ['A+', 'A', 'B', 'C'], fora = mercado !== 'b', todas = pos === '*', sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', ',');
+    const L = ['A+', 'A', 'B', 'C'], fora = mercado !== 'b', todas = pos === '*', sg = v => { const r = Math.round(v * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(1).replace('.', ','); };
     return '<tr class="vnf-sub"><th><small>jogadores, do melhor físico<br>para o pior em cada letra<br><i>expl = explosão · vol = volume,<br>em desvios da Série B do setor</i></small></th>' + L.map(l => '<td>' + matJogs(pos, l).map(x => { const j = x.b;
       return '<span><a data-jn="' + esc(j.n) + '" data-jt="' + esc(j.t || '') + '" data-jid="' + esc(String(j.id)) + '" title="ver ficha">' + esc(j.n) + '</a>' + (x.z && x.z.exp != null && x.z.vol != null ? '<b class="vnf-z" title="explosão ' + sg(x.z.exp) + ' · volume ' + sg(x.z.vol) + ' (desvios da Série B do setor)">expl ' + sg(x.z.exp) + ' · vol ' + sg(x.z.vol) + '</b>' : '') +
         '<small>' + (todas ? esc(j.p) + ' · ' : '') + esc(j.t || '') + (fora ? ' · ' + esc(j.l || '') : '') + (j.id_ ? ' · ' + esc(String(j.id_)) + ' anos' : '') + (j.min ? ' · ' + Number(j.min).toLocaleString('pt-BR') + ' min' : '') + '</small></span>'; }).join('') + '</td>').join('') + '</tr>';
@@ -459,9 +460,14 @@
     const aberto = el.closest('tr').nextElementSibling;
     if (aberto && aberto.classList.contains('b16-lista')) { const mesmo = aberto.dataset.k === el.dataset.k; aberto.remove(); if (mesmo) return; }
     const tr = document.createElement('tr'); tr.className = 'b16-lista'; tr.dataset.k = el.dataset.k;
-    const cor = { subiu: 'v', meio: 'a', caiu: 'r' };
-    tr.innerHTML = '<td colspan="6"><div class="b16-box"><b>' + esc(NOME[pos] || pos) + ' · letra ' + esc(letra) + ' · ' + FX[fx] + ' — ' + L.length + ' titulares</b> <small>(clique de novo no número para fechar)</small><div class="b16-grid">' +
-      L.map(r => '<span><i class="b16-' + (cor[r[3]] || 'a') + '">' + esc(r[3]) + '</i> <b>' + esc(r[0]) + '</b> · ' + esc(r[1]) + ' · ' + r[2] + ' <em>' + esc(r[4]) + '</em></span>').join('') + '</div></div></td>';
+    /* 23/12 (Henrique: "não dá pra entender quem está em qual lista"): três colunas — quem subiu, meio de tabela, quem caiu —
+       sempre com todos os titulares da posição e da letra; a coluna do número clicado fica destacada */
+    const T = (window.B16_LISTAS && window.B16_LISTAS[pos + '~' + letra + '~Todos']) || L;
+    const G = [['subiu', 'Subiu', 'v', 'Sobe'], ['meio', 'Meio de tabela', 'a', 'Meio'], ['caiu', 'Caiu', 'r', 'Cai']];
+    const col = g => { const js = T.filter(r => r[3] === g[0]).sort((a, b) => b[2] - a[2] || String(a[0]).localeCompare(String(b[0])));
+      return '<div class="b16-col' + (fx === g[3] ? ' on' : '') + (js.length > 24 ? ' b16-larga' : '') + '"><h5><i class="b16-' + g[2] + '">' + g[1] + '</i> <b>' + js.length + '</b> titular' + (js.length === 1 ? '' : 'es') + ' · <b>' + (T.length ? Math.round(100 * js.length / T.length) : 0) + '%</b> dos ' + T.length + '</h5><div>' +
+        (js.length ? js.map(r => '<span><b>' + esc(r[0]) + '</b> · ' + esc(r[1]) + ' · ' + r[2] + ' <em>' + esc(r[4]) + '</em></span>').join('') : '<span><em>ninguém</em></span>') + '</div></div>'; };
+    tr.innerHTML = '<td colspan="6"><div class="b16-box"><b>' + esc(NOME[pos] || pos) + ' · letra ' + esc(letra) + ' — ' + T.length + ' titulares da Série B, separados pelo que aconteceu com o time no ano</b> <small>(clique de novo no número para fechar)</small><div class="b16-cols">' + G.map(col).join('') + '</div></div></td>';
     el.closest('tr').after(tr);
   });
 })();
