@@ -167,3 +167,16 @@ body.visao-nova nav.vn-sub {
 #pgVnFisico .vnf-lista-g a { color: var(--tinta); font-weight: 650; cursor: pointer; text-decoration: underline dotted var(--tinta3); text-underline-offset: 3px; }
 #pgVnFisico .vnf-lista-g a:hover { color: var(--coral); }
 #pgVnFisico .vnf-lista-g small { display: block; color: var(--tinta3); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 23/12 (2): a lista abre abaixo da posição clicada */
+#pgVnFisico .vnf-mat2 tr.vnf-clic { cursor: pointer; }
+#pgVnFisico .vnf-mat2 tr.vnf-clic:hover > * { background: var(--veu0); }
+#pgVnFisico .vnf-mat2 tr.vnf-aberta > * { background: var(--fundo3); border-bottom-color: transparent; }
+#pgVnFisico .vnf-mat2 .vnf-seta { font-style: normal; color: var(--coral); margin-right: 5px; font-size: 11px; }
+#pgVnFisico .vnf-mat2 tr.vnf-sub > * { background: var(--fundo2); border-bottom: 2px solid var(--borda2); padding-top: 6px; padding-bottom: 8px; }
+#pgVnFisico .vnf-mat2 tr.vnf-sub th small { white-space: normal; line-height: 1.35; }
+#pgVnFisico .vnf-mat2 tr.vnf-sub th i { font-style: normal; opacity: .8; }
+#pgVnFisico .vnf-mat2 tr.vnf-sub td > span { display: block; margin: 0 0 5px; line-height: 1.25; min-width: 0; }
+#pgVnFisico .vnf-mat2 tr.vnf-sub a { color: var(--tinta); font-weight: 650; font-size: 12px; cursor: pointer; text-decoration: underline dotted var(--tinta3); text-underline-offset: 3px; }
+#pgVnFisico .vnf-mat2 tr.vnf-sub a:hover { color: var(--coral); }
+#pgVnFisico .vnf-mat2 tr.vnf-sub .vnf-z { font-weight: 600; font-size: 10.5px; color: var(--tinta2); margin-left: 7px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#pgVnFisico .vnf-mat2 tr.vnf-sub small { display: block; color: var(--tinta3); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
